@@ -35,6 +35,8 @@ starts at the expected place. Docker only sees this folder, so the ROM has to be
 
 Pointing with the Wii Remote bypasses the sticks and goes straight to the game (`moveDataFromPointer` in `bondview2.c`, and
 `front.c` for the menu). Tune it with the `POINTER_` values at the top of that function.
+Diagonally the Nunchuk gives full speed both ways (`nunchukWalk`), like the stick plus a C button on the N64; the scripts
+`speed-n64` and `speed-remote` must end up in the same place.
 
 ## Log and crashes
 
@@ -66,7 +68,8 @@ Level numbers: 33 Dam, 34 Facility, 35 Runway, 36 Surface, 9 Bunker, 20 Silo, 26
 
 Tested so far: in Dolphin all levels, weapons, menus, films, mission reports, dying, saving and four players. On a real Wii: Dam and
 Facility completed, about 59 frames per second, with a GameCube controller and the N64 controller for the Switch.
-Not tested yet: the Wii Remote on a real Wii, the other levels on a real Wii, and most multiplayer maps.
+The Wii Remote with Nunchuk
+and the icon work there too. Not tested yet: the other levels on a real Wii, and most multiplayer maps.
 
 ## A real Wii compared to Dolphin
 

@@ -9,8 +9,7 @@ Made with [Claude Code](https://claude.com/claude-code).
 ## What works
 
 All levels, menus, saving, sound and four players on one screen, at around 60 frames per second.
-Played on a real Wii with a GameCube controller and with the N64 controller for the Switch (USB).
-The Wii Remote with Nunchuk has so far only been tested in Dolphin.
+Played on a real Wii with a GameCube controller, a Wii Remote with Nunchuk and the N64 controller for the Switch (USB).
 
 ## Getting it on your Wii
 

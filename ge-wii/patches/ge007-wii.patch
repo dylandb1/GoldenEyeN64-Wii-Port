@@ -1,5 +1,5 @@
 diff --git a/include/CPPLib.h b/include/CPPLib.h
-index 6cae4b0..dd15cdb 100644
+index 6cae4b0..0a9d590 100644
 --- a/include/CPPLib.h
 +++ b/include/CPPLib.h
 @@ -255,0 +256,7 @@
@@ -69,7 +69,7 @@ index 6246306..220e8f0 100644
 +#endif
 +
 diff --git a/src/bondconstants.h b/src/bondconstants.h
-index 45bd0ec..7d265b3 100644
+index 45bd0ec..573c136 100644
 --- a/src/bondconstants.h
 +++ b/src/bondconstants.h
 @@ -148 +148 @@
@@ -337,7 +337,7 @@ index 45bd0ec..7d265b3 100644
 +#endif
 +
 diff --git a/src/bondtypes.h b/src/bondtypes.h
-index 53fd4fa..2d98b43 100644
+index 53fd4fa..a6ac969 100644
 --- a/src/bondtypes.h
 +++ b/src/bondtypes.h
 @@ -2278,0 +2279 @@
@@ -360,7 +360,7 @@ index 53fd4fa..2d98b43 100644
 +#endif
 +
 diff --git a/src/crash.c b/src/crash.c
-index 3a62ec1..d84a1bf 100644
+index 3a62ec1..127fa02 100644
 --- a/src/crash.c
 +++ b/src/crash.c
 @@ -714,0 +715,6 @@
@@ -379,7 +379,7 @@ index 3a62ec1..d84a1bf 100644
 -    void *localStackPointers3[STACK_POINTER_COUNT] = g_StackPtrs3;
 +    STACK_POINTER_COPY(localStackPointers3, g_StackPtrs3);
 diff --git a/src/game/bg.c b/src/game/bg.c
-index 858c35e..2c0e8e4 100644
+index 858c35e..7051704 100644
 --- a/src/game/bg.c
 +++ b/src/game/bg.c
 @@ -65 +65 @@
@@ -406,7 +406,7 @@ index 858c35e..2c0e8e4 100644
 -        #define osSyncPrintf(x)
 +        #define osSyncPrintf(...)
 diff --git a/src/game/bondinv.c b/src/game/bondinv.c
-index e24af90..a9f7b93 100644
+index e24af90..3c27d92 100644
 --- a/src/game/bondinv.c
 +++ b/src/game/bondinv.c
 @@ -1192,0 +1193,3 @@
@@ -458,10 +458,10 @@ index e24af90..a9f7b93 100644
 @@ -1353,0 +1385 @@
 +#endif
 diff --git a/src/game/bondview2.c b/src/game/bondview2.c
-index 677ea82..c645f7a 100644
+index 677ea82..ccf7a24 100644
 --- a/src/game/bondview2.c
 +++ b/src/game/bondview2.c
-@@ -4702,0 +4703,126 @@
+@@ -4702,0 +4703,147 @@
 +#ifdef TARGET_WII
 +/*
 + * Playing with a Wii Remote. The remote points at the screen: the crosshair goes there, and near the
@@ -481,6 +481,7 @@ index 677ea82..c645f7a 100644
 +#define POINTER_CROSSHAIR_LAG 0.5f
 +#define NUNCHUK_CENTER        6
 +#define NUNCHUK_TILTED        40
++#define NUNCHUK_FULL          62 /* from here on Bond walks at full speed */
 +
 +static s32 pointerTurn(f32 position, f32 from, f32 speed)
 +{
@@ -505,16 +506,36 @@ index 677ea82..c645f7a 100644
 +    return value > NUNCHUK_CENTER ? value - NUNCHUK_CENTER : value < -NUNCHUK_CENTER ? value + NUNCHUK_CENTER : 0;
 +}
 +
++/*
++ * On the N64 the stick walks and a C button strafes, so diagonally both are at full speed. A stick reaches
++ * only 70% each way there. So the circle of the stick is stretched to a square. other: the other direction.
++ */
++static s32 nunchukWalk(s32 value, s32 other)
++{
++    f32 across = ABS((f32) value);
++    f32 up = ABS((f32) other);
++    f32 largest = across > up ? across : up;
++    f32 walk;
++
++    if (largest <= NUNCHUK_CENTER)
++    {
++        return 0;
++    }
++
++    walk = nunchukSafe((s32) (value * sqrtf(across * across + up * up) / largest)) * 70.0f / (NUNCHUK_FULL - NUNCHUK_CENTER);
++    return walk > 70.0f ? 70 : walk < -70.0f ? -70 : (s32) walk;
++}
++
 +static void moveDataFromPointer(struct MoveData *moveData, const WiiControls *wii)
 +{
 +    s32 aiming = g_CurrentPlayer->insightaimmode;
 +    f32 speed = aiming ? POINTER_AIM_SPEED : POINTER_SPEED;
 +    s32 turn = pointerTurn(wii->x, aiming ? POINTER_AIM_FROM : POINTER_TURN_FROM_X, speed);
 +    s32 pitch = pointerTurn(wii->y, aiming ? POINTER_AIM_FROM : POINTER_TURN_FROM_Y, speed);
-+    s32 sideways = nunchukSafe(wii->walk_x);
++    s32 sideways = nunchukWalk(wii->walk_x, wii->walk_y);
 +
 +    moveData->canLookAhead = !aiming;
-+    moveData->analogWalk = nunchukSafe(wii->walk_y);
++    moveData->analogWalk = nunchukWalk(wii->walk_y, wii->walk_x);
 +    moveData->disableLookAhead = 1;
 +    moveData->canNaturalPitch = 1;
 +    moveData->analogPitch = pitch;
@@ -524,7 +545,7 @@ index 677ea82..c645f7a 100644
 +    if (g_PlayerIsInTank == 1)
 +    {
 +        /* The Nunchuk steers the tank, the remote its turret. */
-+        moveData->analogTurn = aiming ? 0 : sideways;
++        moveData->analogTurn = aiming ? 0 : nunchukSafe(wii->walk_x);
 +        moveData->analogStrafe = turn;
 +    }
 +    else
@@ -588,13 +609,13 @@ index 677ea82..c645f7a 100644
 +#define cur_player_get_control_type() (usesRemote ? CONTROLLER_CONFIG_HONEY : cur_player_get_control_type())
 +#endif
 +
-@@ -4755,0 +4882,5 @@
+@@ -4755,0 +4903,5 @@
 +#ifdef TARGET_WII
 +    WiiControls wii;
 +    s32 usesRemote = joyGetContDataIndex() == 0 && input_wii_controls(get_cur_playernum(), &wii);
 +    s32 pointing;
 +#endif
-@@ -5444,0 +5576,16 @@
+@@ -5444,0 +5597,16 @@
 +#ifdef TARGET_WII
 +    usesRemote = usesRemote && (moveData.canSwivelGun || moveData.canManualAim);
 +    pointing = usesRemote && wii.pointing;
@@ -611,13 +632,13 @@ index 677ea82..c645f7a 100644
 +#undef cur_player_get_control_type
 +#endif
 +
-@@ -5470,0 +5618,3 @@
+@@ -5470,0 +5639,3 @@
 +#ifdef TARGET_WII
 +    gunSetSightVisible(GUNSIGHTREASON_NOTAIMING, moveData.aiming || pointing);
 +#else
-@@ -5471,0 +5622 @@
+@@ -5471,0 +5643 @@
 +#endif
-@@ -6043,0 +6195,15 @@
+@@ -6043,0 +6216,15 @@
 +#ifdef TARGET_WII
 +    if (pointing)
 +    {
@@ -633,10 +654,10 @@ index 677ea82..c645f7a 100644
 +    }
 +#endif
 +
-@@ -7565 +7731 @@
+@@ -7565 +7752 @@
 -                            if ((sp6C->chrflags << 7) >= 0)
 +                            if (((s32)sp6C->chrflags << 7) >= 0)
-@@ -7568 +7734 @@
+@@ -7568 +7755 @@
 -                            if ((sp6C->chrflags << 7) >= 0 && lvlGetControlsLockedFlag() == 0)
 +                            if (((s32)sp6C->chrflags << 7) >= 0 && lvlGetControlsLockedFlag() == 0)
 diff --git a/src/game/cheat.h b/src/game/cheat.h
@@ -647,7 +668,7 @@ index e752d7a..31b63eb 100644
 -    CHEAT_MASK_1024 = (1 << 10)
 +    CHEAT_MASK_1024 = (1 << 10), WII_SIGNED(CHEAT_MASK__SIGNED)
 diff --git a/src/game/chr.c b/src/game/chr.c
-index 50544ec..b4effa1 100644
+index 50544ec..7062747 100644
 --- a/src/game/chr.c
 +++ b/src/game/chr.c
 @@ -1176,0 +1177,6 @@
@@ -670,7 +691,7 @@ index efe9d51..d6609d3 100644
 @@ -2485,0 +2489 @@
 +#endif
 diff --git a/src/game/chraidata.c b/src/game/chraidata.c
-index 1e9f186..a418df1 100644
+index 1e9f186..b2fa051 100644
 --- a/src/game/chraidata.c
 +++ b/src/game/chraidata.c
 @@ -49 +49 @@
@@ -697,7 +718,7 @@ index 1e9f186..a418df1 100644
 -            PRINT("wait\n")
 +            /*PRINT("wait\n")*/
 diff --git a/src/game/chrobjdata.h b/src/game/chrobjdata.h
-index 04da087..df056dc 100644
+index 04da087..624c5b8 100644
 --- a/src/game/chrobjdata.h
 +++ b/src/game/chrobjdata.h
 @@ -19,0 +20 @@
@@ -709,7 +730,7 @@ index 04da087..df056dc 100644
 @@ -566,0 +570 @@
 +#endif
 diff --git a/src/game/chrprop.c b/src/game/chrprop.c
-index 67c901c..15f8d8c 100644
+index 67c901c..8a84e33 100644
 --- a/src/game/chrprop.c
 +++ b/src/game/chrprop.c
 @@ -900,0 +901,3 @@
@@ -780,7 +801,7 @@ index d80769b..1d6a07f 100644
 @@ -2287,0 +2299 @@
 +#endif
 diff --git a/src/game/frametiming.c b/src/game/frametiming.c
-index cb8e24a..d62accd 100644
+index cb8e24a..119c22d 100644
 --- a/src/game/frametiming.c
 +++ b/src/game/frametiming.c
 @@ -47,0 +48,6 @@
@@ -799,7 +820,7 @@ index cb8e24a..d62accd 100644
 +  }
 +#endif
 diff --git a/src/game/front.c b/src/game/front.c
-index 0ac962f..4938da2 100644
+index 0ac962f..2c7898c 100644
 --- a/src/game/front.c
 +++ b/src/game/front.c
 @@ -284,0 +285,3 @@
@@ -846,7 +867,7 @@ index 0ac962f..4938da2 100644
 @@ -7365,0 +7400 @@
 +    return DL;
 diff --git a/src/game/gun.c b/src/game/gun.c
-index 79e69c8..96923d8 100644
+index 79e69c8..7ba59c9 100644
 --- a/src/game/gun.c
 +++ b/src/game/gun.c
 @@ -1255,0 +1256,17 @@
@@ -910,7 +931,7 @@ index 79e69c8..96923d8 100644
 +    s32 sp94;
 +#endif
 diff --git a/src/game/gunfire.c b/src/game/gunfire.c
-index e9a970f..4e5b0c6 100644
+index e9a970f..844c1a7 100644
 --- a/src/game/gunfire.c
 +++ b/src/game/gunfire.c
 @@ -2517,0 +2518,17 @@
@@ -971,7 +992,7 @@ index b2ab5a8..0196aa3 100644
 -    #define osSyncPrintf()
 +    #define osSyncPrintf(...)
 diff --git a/src/game/initpathtablelinks.c b/src/game/initpathtablelinks.c
-index 9f9f497..3d08409 100644
+index 9f9f497..34dfd09 100644
 --- a/src/game/initpathtablelinks.c
 +++ b/src/game/initpathtablelinks.c
 @@ -136,0 +137,4 @@
@@ -995,7 +1016,7 @@ index 72e3e1b..34cfb7e 100644
 -    set_vtxallocator(&get_ptr_allocated_block_for_vertices);
 +    set_vtxallocator((void *)&get_ptr_allocated_block_for_vertices);
 diff --git a/src/game/lv.c b/src/game/lv.c
-index 48ef126..d155167 100644
+index 48ef126..d5a3cfe 100644
 --- a/src/game/lv.c
 +++ b/src/game/lv.c
 @@ -319,0 +320,7 @@
@@ -1013,7 +1034,7 @@ index 48ef126..d155167 100644
 @@ -411,0 +422 @@
 +#endif
 diff --git a/src/game/model.c b/src/game/model.c
-index 955b6a1..677e7a8 100644
+index 955b6a1..f354aea 100644
 --- a/src/game/model.c
 +++ b/src/game/model.c
 @@ -2945,0 +2946,15 @@
@@ -1040,7 +1061,7 @@ index 7ff5118..2500076 100644
 -    get_mTrack2Vol();
 +    return get_mTrack2Vol();
 diff --git a/src/game/mpmenu.c b/src/game/mpmenu.c
-index 1e60719..2ecf319 100644
+index 1e60719..8403b77 100644
 --- a/src/game/mpmenu.c
 +++ b/src/game/mpmenu.c
 @@ -1063,0 +1064,3 @@
@@ -1083,7 +1104,7 @@ index 5098918..ceb58f5 100644
 -s32 fileGetIndex(char *resname);
 +s32 fileGetIndex(u8 *resname);
 diff --git a/src/game/objecthandler.c b/src/game/objecthandler.c
-index ef7a5bd..c2b453e 100644
+index ef7a5bd..ee6c39a 100644
 --- a/src/game/objecthandler.c
 +++ b/src/game/objecthandler.c
 @@ -7,0 +8,5 @@
@@ -1095,7 +1116,7 @@ index ef7a5bd..c2b453e 100644
 @@ -52,0 +58 @@
 +#endif
 diff --git a/src/game/options.c b/src/game/options.c
-index a38897e..f54ca81 100644
+index a38897e..dd28bbe 100644
 --- a/src/game/options.c
 +++ b/src/game/options.c
 @@ -189,0 +190,4 @@
@@ -1136,7 +1157,7 @@ index 8c877b2..98ccc50 100644
 -            sp50 = (struct PadRecord *)&g_CurrentSetup.boundpads[getBoundPadNum(arg1->pad)];
 +            sp50 = (struct PadRecord *)&g_CurrentSetup.boundpads[getBoundPadNum(arg1->lookpad)];
 diff --git a/src/game/propobj.c b/src/game/propobj.c
-index 0ae7a3f..3035166 100644
+index 0ae7a3f..276459f 100644
 --- a/src/game/propobj.c
 +++ b/src/game/propobj.c
 @@ -1915,0 +1916,3 @@
@@ -1154,7 +1175,7 @@ index 0ae7a3f..3035166 100644
 +    finalstring[0] = 0; /* with 3 or 4 players the text would otherwise start with random characters */
 +#endif
 diff --git a/src/game/sky.c b/src/game/sky.c
-index 4e29949..a82f62b 100644
+index 4e29949..8a65066 100644
 --- a/src/game/sky.c
 +++ b/src/game/sky.c
 @@ -13,0 +14,7 @@
@@ -1244,7 +1265,7 @@ index 69c15b1..eaa558a 100644
 -    ROM_COOKIE
 +    ROM_COOKIE, WII_SIGNED(SPECTRUMROMS__SIGNED)
 diff --git a/src/game/stan.c b/src/game/stan.c
-index 498f54c..e98f691 100644
+index 498f54c..da1d8c1 100644
 --- a/src/game/stan.c
 +++ b/src/game/stan.c
 @@ -140 +140 @@
@@ -1281,7 +1302,7 @@ index db6f062..39768ec 100644
 -    ROT_90CW
 +    ROT_90CW, WII_SIGNED(TEXT_ORIENTATION__SIGNED)
 diff --git a/src/init.c b/src/init.c
-index b91eafb..3c4e0ac 100644
+index b91eafb..4fe54e8 100644
 --- a/src/init.c
 +++ b/src/init.c
 @@ -91,0 +92 @@
@@ -1308,7 +1329,7 @@ index 9faf503..8562d4b 100644
 -    MEMP_ADD_ENTRY_NOT_LAST_ALLOCATION = 2
 +    MEMP_ADD_ENTRY_NOT_LAST_ALLOCATION = 2, WII_SIGNED(MEMP_ADD_ENTRY_RESULT__SIGNED)
 diff --git a/src/music.c b/src/music.c
-index a1eb52d..61cb08c 100644
+index a1eb52d..5881f57 100644
 --- a/src/music.c
 +++ b/src/music.c
 @@ -798,0 +799,3 @@

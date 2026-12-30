@@ -1,0 +1,11 @@
+level 33
+button 200 4 1000
+button 260 4 1000
+button 320 4 1000
+show 20 600
+point 1 1000 0 0
+rbutton 600 4 4
+rstick 640 100 0 30
+rstick 740 100 25 0
+rstick 840 100 4 -80
+stop 1000

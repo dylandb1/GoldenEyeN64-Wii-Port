@@ -1,0 +1,8 @@
+level 33
+button 200 4 1000
+button 260 4 1000
+button 320 4 1000
+show 20 600
+stick 640 300 0 80
+button 640 300 1
+stop 1000
