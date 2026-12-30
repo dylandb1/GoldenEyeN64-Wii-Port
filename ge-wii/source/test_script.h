@@ -10,6 +10,7 @@
  *   point 500 60 40 -20   from frame 500, for 60 frames, point with a Wii Remote (-100 to 100, y down)
  *   rbutton 500 10 4      the same for the buttons of the Wii Remote (hex, numbers of WPAD_BUTTON_...)
  *   rstick 500 60 0 70    the same for the stick of the Nunchuk
+ *   nunchuk 900 5         at frame 900 the real Nunchuk drops out, and then reading it fails 5 times
  *   campaign 34 0         completes missions one after another from level 34, at difficulty 0
  *   weapons 700 80        from frame 700 the next weapon every 80 frames
  *   tour 700 40 60        from frame 700 to another place in the level every 40 frames, 60 places
@@ -32,6 +33,8 @@ int test_script_level(void);
 bool test_script_stops(void); /* "stop <frame>": as if RESET was pressed */
 bool test_script_campaign(int *level, int *difficulty);
 bool test_script_pink(void); /* "pink": an empty screen is pink, so that holes stand out */
+bool test_script_nunchuk_drops(void);
+bool test_script_nunchuk_fails(void);
 bool test_script_travel(int *stop, int *stops, int *skip); /* on to the next place now? */
 int test_script_weapon(void); /* 0: just start normally */
 bool test_script_shows_frame(void);

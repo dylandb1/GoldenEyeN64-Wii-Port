@@ -17,7 +17,7 @@ SKIP    := $(filter src/libultra/io/% src/libultra/os/% src/libultra/libc/% src/
            $(addprefix src/,rmon.c crash.c usb.c tlb_manage.c motor.c)
 SOURCES := $(filter-out $(SKIP),$(ALL))
 OBJECTS := $(SOURCES:%.c=$(BUILD)/%.o)
-WII     := os.o pi.o input.o remote.o switch_pad.o usb_n64.o rcp.o main.o crash_report.o icon.o fast3d_gx.o rdp_texture.o rdp_combiner.o test_script.o audio_mix.o audio_out.o storage.o fast_math.o profile.o wii_video.o
+WII     := os.o pi.o input.o remote.o nunchuk_link.o switch_pad.o usb_n64.o rcp.o main.o crash_report.o icon.o fast3d_gx.o rdp_texture.o rdp_combiner.o test_script.o audio_mix.o audio_out.o storage.o fast_math.o profile.o wii_video.o
 WII     := $(addprefix $(BUILD)/wii/,$(WII))
 GLUE    := $(BUILD)/wii/game_glue.o
 
@@ -79,7 +79,7 @@ ge-wii.dol: $(BUILD)/ge-wii.elf
 	@/opt/devkitpro/tools/bin/elf2dol $< $@
 
 $(BUILD)/ge-wii.elf: $(OBJECTS) $(ROMSYMS) $(WII) $(GLUE)
-	@$(CC) -g $(MACHDEP) $(if $(TYPES),-flto=12 -Wlto-type-mismatch) -Wl,-Map,$(BUILD)/ge-wii.map,--wrap=SYS_Report $^ $(LIBS) -o $@
+	@$(CC) -g $(MACHDEP) $(if $(TYPES),-flto=12 -Wlto-type-mismatch) -Wl,-Map,$(BUILD)/ge-wii.map,--wrap=SYS_Report,--wrap=wiiuse_read_data,--wrap=wiiuse_handshake_expansion_start $^ $(LIBS) -o $@
 
 $(BUILD)/wii/%.o: source/%.c
 	@mkdir -p $(@D)

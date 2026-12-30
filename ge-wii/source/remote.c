@@ -40,9 +40,12 @@ static uint16_t translate(uint32_t held, const ButtonMap *map, size_t count)
 /* From the position of the stick to -80 to 80, using the calibration from the Nunchuk itself. */
 static int8_t nunchuk_axis(int value, int low, int center, int high)
 {
-    int distance = value - center;
-    int reach = distance > 0 ? high - center : center - low;
+    int distance, reach;
 
+    if (center < 80 || center > 176) /* no usable calibration */
+        center = 128;
+    distance = value - center;
+    reach = distance > 0 ? high - center : center - low;
     if (reach < 50 || reach > 128) /* clone Nunchuks sometimes have an empty or odd calibration */
         reach = 95;
     distance = distance * STICK_FULL / reach;
@@ -121,6 +124,7 @@ static void read_one(int remote, Device *out, bool in_menu)
         set_up[remote] = true;
         SYS_Report("Wii Remote %d connected, extension %u\n", remote + 1, (unsigned)type);
     }
+    nunchuk_link_check(remote, type);
     nunchuk = data->exp.type == WPAD_EXP_NUNCHUK;
     held = data->btns_h;
     if (!nunchuk)
