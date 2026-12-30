@@ -12,7 +12,7 @@ static struct { unsigned from, count; unsigned buttons; int x, y; } actions[MAX_
 static struct { unsigned from, count; char kind; unsigned buttons; int x, y; } remote_actions[MAX_ACTIONS];
 static int action_count, remote_count, level, weapon;
 static bool measure, pink;
-static unsigned nunchuk_from, nunchuk_fails;
+static unsigned camera_from, nunchuk_from, nunchuk_fails;
 static int campaign, campaign_difficulty;
 static unsigned parade_from, parade_every;
 static unsigned wander_from, wander_remote;
@@ -44,6 +44,7 @@ void test_script_load(const char *path)
         if (sscanf(line, "level %d", &level) == 1 ||
             sscanf(line, "profile %u", &profile_frame) == 1 ||
             sscanf(line, "nunchuk %u %u", &nunchuk_from, &nunchuk_fails) == 2 ||
+            sscanf(line, "camera %u", &camera_from) == 1 ||
             sscanf(line, "stop %u", &stop_frame) == 1 ||
             sscanf(line, "wander %u %u %u", (unsigned *)&wander_seed, &wander_from, &wander_remote) >= 2 ||
             sscanf(line, "tour %u %u %u %u", &travel_from, &travel_every, &travel_stops, &travel_skip) >= 3 ||
@@ -80,6 +81,7 @@ bool test_script_campaign(int *start, int *difficulty)
     return campaign;
 }
 
+bool test_script_camera_breaks(void) { return camera_from && test_frame == camera_from; }
 bool test_script_nunchuk_drops(void) { return nunchuk_from && test_frame == nunchuk_from; }
 bool test_script_nunchuk_fails(void) { return nunchuk_fails && nunchuk_fails--; }
 bool test_script_pink(void) { return pink; }

@@ -17,6 +17,10 @@
 #define ID_PLACE        220     /* the last four bytes say what kind of extension it is */
 #define HANDSHAKE       0x20    /* WIIMOTE_STATE_EXP_HANDSHAKE and _EXP_FAILED in libogc */
 #define FAILED          0x40
+#define EXTENSION       0x200   /* WIIMOTE_STATE_EXP */
+#define CAMERA          0x400   /* WIIMOTE_STATE_IR: the camera that sees the sensor bar is on */
+#define CAMERA_FORM     0x04B00033
+#define CAMERA_OFF      20      /* frames */
 #define ASK_EVERY       60      /* frames */
 #define STUCK_AFTER     3       /* times asked without any progress */
 
@@ -25,6 +29,7 @@ typedef struct wiimote_t Remote;
 extern heap_cntrl __wkspace_heap;
 void wiiuse_status(Remote *wm, cmd_blk_cb done);
 void wiiuse_disable_expansion(Remote *wm);
+void wiiuse_set_ir_mode(Remote *wm);
 void wiiuse_send_next_command(Remote *wm);
 void wiiuse_handshake_expansion(Remote *wm, ubyte *data, uword len);
 void __real_wiiuse_handshake_expansion_start(Remote *wm);
@@ -92,14 +97,56 @@ static void report(int remote, const Remote *wm, const char *what)
     heap_iblock memory;
 
     __lwp_heap_getinfo(&__wkspace_heap, &memory);
-    SYS_Report("Wii Remote %d: %s; tried %u, failed %u, battery %u, state %x, memory %u\n", remote + 1, what,
-               started[remote], failed[remote], wm->battery_level, wm->state, (unsigned)memory.free_size);
+    SYS_Report("Wii Remote %d: %s; tried %u, failed %u, battery %u, state %x, memory %u, pointing %d at %d,%d\n", remote + 1, what,
+               started[remote], failed[remote], wm->battery_level, wm->state, (unsigned)memory.free_size, WPAD_Data(remote)->ir.valid,
+               (int)WPAD_Data(remote)->ir.x, (int)WPAD_Data(remote)->ir.y);
 }
 
-/* Once per frame for a connected remote. */
-void nunchuk_link_check(int remote, unsigned extension)
+static ubyte form[REMOTES];
+
+static void form_read(Remote *wm, ubyte *data, uword len)
 {
-    static struct { unsigned extension, frames, stuck, failed; const void *command; bool known; } all[REMOTES];
+    (void)data;
+    SYS_Report("Wii Remote %d: camera form %d\n", wm->unid + 1, len == 1 ? form[wm->unid] : -1);
+}
+
+/*
+ * With a Nunchuk the camera has to send its points in a shorter form (1 instead of 3). When a remote signs on again,
+ * libogc may turn the camera on before it has seen the Nunchuk, and then never changes the form. So after every change
+ * we set the form, and a moment later switch the camera off and on, so that all its settings are right.
+ */
+static void check_camera(int remote, Remote *wm, unsigned extension, bool fresh)
+{
+    static struct { unsigned extension, frames; bool restart; } all[REMOTES];
+    typeof(all[0]) *s = &all[remote];
+    bool on = wm->state & CAMERA;
+    u32 level;
+
+    s->frames++;
+    if (fresh || extension != s->extension) {
+        s->restart = true;
+        s->extension = extension;
+        s->frames = 0;
+    } else if (!on && s->frames >= CAMERA_OFF) {
+        WPAD_SetDataFormat(remote, WPAD_FMT_BTNS_ACC_IR);
+        s->frames = 0;
+    } else if (on && s->frames == CAMERA_OFF) {
+        level = IRQ_Disable();
+        __real_wiiuse_read_data(wm, &form[remote], CAMERA_FORM, 1, form_read);
+        if (s->restart)
+            wiiuse_set_ir_mode(wm);
+        IRQ_Restore(level);
+    } else if (on && s->restart && s->frames >= ASK_EVERY) {
+        s->restart = false;
+        s->frames = 0;
+        WPAD_SetDataFormat(remote, WPAD_FMT_BTNS_ACC);
+    }
+}
+
+/* Once per frame for a connected remote. fresh: it has just signed on. */
+void nunchuk_link_check(int remote, unsigned extension, bool fresh)
+{
+    static struct { unsigned extension, frames, stuck, failed; const void *command; } all[REMOTES];
     typeof(all[0]) *s = &all[remote];
     Remote *wm = remotes[remote];
     struct cmd_blk_t *command;
@@ -107,18 +154,28 @@ void nunchuk_link_check(int remote, unsigned extension)
 
     if (!wm)
         return;
+    check_camera(remote, wm, extension, fresh);
+    if (test_script_camera_breaks()) {
+        level = IRQ_Disable();
+        *(int *)&wm->state ^= EXTENSION;
+        wiiuse_set_ir_mode(wm);
+        *(int *)&wm->state ^= EXTENSION;
+        __real_wiiuse_read_data(wm, &form[remote], CAMERA_FORM, 1, form_read);
+        IRQ_Restore(level);
+    }
     if (test_script_nunchuk_drops()) {
         level = IRQ_Disable();
         wiiuse_disable_expansion(wm);
         IRQ_Restore(level);
     }
-    if (!s->known || extension != s->extension) {
+    if (fresh || extension != s->extension) {
         report(remote, wm, extension == WPAD_EXP_NUNCHUK ? "Nunchuk works" : extension == WPAD_EXP_NONE ? "no Nunchuk"
                                                                                                     : "other extension");
-        s->known = true;
         s->extension = extension;
         s->stuck = 0;
     }
+    if (test_script_measures() && ++s->frames % ASK_EVERY == 0)
+        report(remote, wm, "measured");
     if (extension != WPAD_EXP_NONE || ++s->frames < ASK_EVERY)
         return;
     s->frames = 0;

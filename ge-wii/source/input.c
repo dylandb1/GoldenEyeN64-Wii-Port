@@ -5,6 +5,8 @@
  * counts. With more players each controller gets its own player: first GameCube, then the
  * N64 controller on USB, then Wii Remotes. A Wii Remote only counts as a player once a button on
  * it has been pressed: it is often still on from the Homebrew Channel.
+ * If a player's controller drops out during a game, the next controller on which someone presses a
+ * button takes over that player.
  */
 #include <gccore.h>
 #include <string.h>
@@ -123,6 +125,22 @@ static void read_gamecube(void)
     }
 }
 
+/* Gives this device the first player whose own controller is gone. */
+static bool take_over(int device)
+{
+    int from = NOBODY;
+
+    for (int i = 0; i < DEVICES; i++)
+        if (player_of[i] != NOBODY && player_of[i] < game_player_count() && !devices[i].present &&
+            (from == NOBODY || player_of[i] < player_of[from]))
+            from = i;
+    if (from == NOBODY)
+        return false;
+    player_of[device] = player_of[from];
+    player_of[from] = NOBODY;
+    return true;
+}
+
 /* While everyone controls player 1 the list closes up; not during a game with more players. */
 static void assign_players(void)
 {
@@ -137,9 +155,11 @@ static void assign_players(void)
     for (int i = 0; i < DEVICES; i++) {
         if (!devices[i].present)
             joined[i] = false;
-        else if (i < REMOTE || devices[i].buttons)
+        else if (devices[i].buttons || (i < REMOTE && everyone_is_first))
             joined[i] = true;
-        if (!joined[i] || player_of[i] != NOBODY)
+        if (player_of[i] >= game_player_count() && devices[i].buttons && take_over(i))
+            continue; /* was spare */
+        if (!joined[i] || player_of[i] != NOBODY || take_over(i))
             continue;
         for (int p = 0; p < CONTROLLERS; p++) {
             if (!(taken & (1 << p))) {

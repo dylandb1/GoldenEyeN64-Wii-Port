@@ -111,7 +111,7 @@ static void read_one(int remote, Device *out, bool in_menu)
     static bool set_up[REMOTES];
     WPADData *data = WPAD_Data(remote);
     uint32_t type, held;
-    bool nunchuk;
+    bool nunchuk, fresh = !set_up[remote];
 
     out->present = WPAD_Probe(remote, &type) == WPAD_ERR_NONE;
     if (!out->present) {
@@ -124,7 +124,7 @@ static void read_one(int remote, Device *out, bool in_menu)
         set_up[remote] = true;
         SYS_Report("Wii Remote %d connected, extension %u\n", remote + 1, (unsigned)type);
     }
-    nunchuk_link_check(remote, type);
+    nunchuk_link_check(remote, type, fresh);
     nunchuk = data->exp.type == WPAD_EXP_NUNCHUK;
     held = data->btns_h;
     if (!nunchuk)

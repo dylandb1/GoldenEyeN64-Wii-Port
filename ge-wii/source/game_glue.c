@@ -131,6 +131,12 @@ _Bool game_in_menu(int player)
     return p->watch_animation_state != WATCH_ANIMATION_0x0;
 }
 
+/* In the menu the number is not fixed yet. */
+int game_player_count(void)
+{
+    return bossGetStageNum() == LEVELID_TITLE ? 4 : getPlayerCount();
+}
+
 /* Is there only one player? Styles 2.1 up to 2.4 use two controllers for that one player. */
 _Bool game_everyone_is_first(void)
 {

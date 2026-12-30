@@ -32,7 +32,7 @@ typedef struct {
 #define REMOTES 4
 void remote_read(Device out[REMOTES], const bool in_menu[REMOTES]);
 void remote_rumble(int remote, bool on);
-void nunchuk_link_check(int remote, unsigned extension); /* nunchuk_link.c */
+void nunchuk_link_check(int remote, unsigned extension, bool fresh); /* nunchuk_link.c */
 
 /* usb_n64.c: the Nintendo 64 controller for the Switch, on a USB cable. */
 void usb_n64_read(Device *out);

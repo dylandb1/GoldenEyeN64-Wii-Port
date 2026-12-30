@@ -68,9 +68,9 @@ Level numbers: 33 Dam, 34 Facility, 35 Runway, 36 Surface, 9 Bunker, 20 Silo, 26
 
 Tested so far: in Dolphin all levels, weapons, menus, films, mission reports, dying, saving and four players. On a real Wii: Dam and
 Facility completed, about 59 frames per second, with a GameCube controller and the N64 controller for the Switch.
-The Wii Remote with Nunchuk and the icon work there too, but once the Nunchuk stopped
-responding halfway through Runway. `nunchuk_link.c` repairs the one cause we could reproduce and logs every drop-out; whether
-that was the cause on the real Wii is not certain yet. Not tested yet: the other levels on a real Wii, and most multiplayer maps.
+The Wii Remote with Nunchuk and the icon work there too, and the log of that Wii shows a
+Nunchuk dropping out in Runway and coming back by itself (`nunchuk_link.c`). After signing on again you could not aim; the
+camera is now restarted, which still has to be confirmed there: the log should end with `camera form 1`. Not tested yet: the other levels on a real Wii, and most multiplayer maps.
 
 ## A real Wii compared to Dolphin
 

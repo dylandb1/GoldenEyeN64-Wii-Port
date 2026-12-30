@@ -319,15 +319,19 @@ static void load_mode(void)
     load_blending();
 }
 
+#define TEXTURE_PERSPECTIVE (1 << 19) /* in mode_h */
+
 /* Has GX convert the texels to 0..1 of this texture. */
 static void load_texture_matrix(int i, bool half)
 {
     const RdpTexture *tex = &gx.texture[i];
+    /* Without perspective correction the N64 counts texture positions for triangles half. */
+    float scale = gx.rect || (rdp.mode_h & TEXTURE_PERSPECTIVE) ? 1.0f : 0.5f;
     Mtx m;
 
     memset(m, 0, sizeof(m));
-    m[0][0] = tex->scale_s;
-    m[1][1] = tex->scale_t;
+    m[0][0] = tex->scale_s * scale;
+    m[1][1] = tex->scale_t * scale;
     m[0][3] = tex->offset_s + (half ? tex->half_s : 0);
     m[1][3] = tex->offset_t + (half ? tex->half_t : 0);
     GX_LoadTexMtxImm(m, GX_TEXMTX0 + 3 * i, GX_MTX2x4);
@@ -688,6 +692,10 @@ static void add_triangle(int a, int b, int c, int flat_corner)
     batch_count += 3;
     for (int i = 0; i < 3; i++)
         copy_vertex(&out[i], corners[i], gx.perspective);
+    if (!gx.perspective) /* the N64 also draws what is too close, such as the portraits for multiplayer */
+        for (int i = 0; i < 3; i++)
+            if (out[i].z < -1.0f)
+                out[i].z = -1.0f;
     if (!(rsp.geometry_mode & G_SHADING_SMOOTH))
         for (int i = 0; i < 3; i++)
             memcpy(&out[i].color, corners[flat_corner]->color, 3);

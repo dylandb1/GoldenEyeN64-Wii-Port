@@ -18,5 +18,6 @@ _Bool input_wii_controls(int player, WiiControls *out);
 /* game_glue.c: what state is the game in? */
 _Bool game_in_menu(int player);
 _Bool game_everyone_is_first(void);
+int game_player_count(void);
 
 #endif
