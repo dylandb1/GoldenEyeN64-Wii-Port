@@ -10,6 +10,7 @@
 ge007-decomp/
 dolphin/
 build/
+sd-card/
 # Made from the decompilation, see setup.sh
 ge-wii/include/wii_protos.h
 # Screenshots show the game

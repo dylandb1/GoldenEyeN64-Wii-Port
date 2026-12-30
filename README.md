@@ -1,7 +1,6 @@
-# ge-wii
+# GoldenEyeN64-Wii-Port
 
-A layer that runs the decompilation of a 1997 N64 game directly on the Wii, without an emulator.
-A hobby project, made to learn from.
+GoldenEye 007 (Nintendo 64, 1997) running directly on the Wii, without an emulator. An unofficial hobby project, made to learn from.
 
 > **There is no game in here.** No ROM, no pictures, sounds or levels, no decompilation and no ready-made program.
 > You need a ROM of a cartridge you own yourself.
@@ -12,28 +11,97 @@ All levels, menus, saving, sound and four players on one screen, at around 60 fr
 Played on a real Wii with a GameCube controller and with the N64 controller for the Switch (USB).
 The Wii Remote with Nunchuk has so far only been tested in Dolphin.
 
-## Building it yourself
+## Getting it on your Wii
 
-You need [Git](https://git-scm.com) and [Docker](https://www.docker.com), and a Wii with the Homebrew Channel.
-Docker brings the compiler; there is nothing else to install.
+You build the game on your computer first. After that, everything goes onto the SD card in one go.
 
-| | Linux and macOS | Windows (PowerShell) |
-|---|---|---|
-| 1. Fetch the decompilation, apply our changes, build | `./setup.sh` | `.\setup.ps1` |
-| 2. Make the folder for the SD card | `./make-card.sh` | `.\make-card.ps1` |
-| Build again after a change | `./build.sh ge-wii` | `.\build.ps1 ge-wii` |
+**What you need**
 
-3. Copy the contents of `ge-wii/build/card` to the SD card and add your own ROM as `goldeneye/baserom.u.z64`
-   (American version, SHA-1 `abe01e4aeb033b6c0836819f549c791b26cfde83`).
-   Put the ROM in this folder as `baserom.u.z64` and step 2 copies it along for you.
-4. Start it from the Homebrew Channel. During the first intro the game makes its own icon there, from the logo in your ROM.
+- A Wii with the [Homebrew Channel](https://wiibrew.org/wiki/Homebrew_Channel) and an SD card (or USB drive) formatted as FAT32.
+- Your own GoldenEye ROM: the American version, as a `.z64` file.
+- A computer with [Git](https://git-scm.com) and [Docker](https://www.docker.com). Make sure Docker is running.
 
-Git ignores the ROM, the decompilation and everything that is built, so this one folder serves for playing and for developing.
+**Step 1. Download this project**
 
-No ROM is needed for the building itself. A built `.dol` contains code of the game: keep it to yourself.
+```
+git clone https://github.com/dylandb1/GoldenEyeN64-Wii-Port.git
+cd GoldenEyeN64-Wii-Port
+```
 
-The Windows scripts and the Linux scripts have been tested. macOS uses the same scripts as Linux but has not been tried yet.
-If PowerShell refuses to run scripts, use `powershell -ExecutionPolicy Bypass -File .\setup.ps1`.
+**Step 2. Add your ROM**
+
+Copy your ROM into the `GoldenEyeN64-Wii-Port` folder you just downloaded and name it `baserom.u.z64`.
+
+**Step 3. Build the game**
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
+```
+
+Linux or macOS:
+
+```sh
+./setup.sh
+```
+
+This downloads everything that is needed and builds the game. The first time Docker also downloads the compiler, which can take a
+while. It is finished when you see `Done`.
+
+**Step 4. Make the files for the SD card**
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\make-card.ps1
+```
+
+Linux or macOS:
+
+```sh
+./make-card.sh
+```
+
+**Step 5. Copy them to the SD card**
+
+Open the new folder `sd-card`. It holds two folders, `apps` and `goldeneye`. Copy both to the top level of your SD card, so that it
+looks like this:
+
+```
+SD card
+├── apps
+│   └── goldeneye
+│       ├── boot.dol          the game
+│       └── meta.xml          its description in the Homebrew Channel
+└── goldeneye
+    ├── baserom.u.z64         your ROM
+    └── log.txt               messages from the game, useful if something goes wrong
+```
+
+If there already is an `apps` folder on the card, let them merge.
+
+**Step 6. Play**
+
+Put the card in your Wii, open the Homebrew Channel and start GoldenEye 007. Let the intro play once: when the logo appears, the
+game makes its own icon for the Homebrew Channel from it.
+
+Your progress is saved on the card as `goldeneye/save.eep`.
+
+### If something does not work
+
+- **"This is not the American .z64 version"**: you have a different ROM. The right one has SHA-1
+  `abe01e4aeb033b6c0836819f549c791b26cfde83`.
+- **"Put your ROM on the card"**: `baserom.u.z64` is not in the `goldeneye` folder on the card.
+- **The build stops at Docker**: check that Docker is running. To start over, delete the folder `ge007-decomp` and repeat step 3.
+
+### Updating to a newer version
+
+Run `git pull`, delete the folder `ge007-decomp` and repeat steps 3 to 5. Your progress on the card is kept.
+
+The steps have been tested on Windows and in a Linux container. macOS uses the same scripts as Linux, but nobody has tried it yet.
+
+Please do not share the game you built: `boot.dol` contains code of the original game.
 
 ## Controls
 
@@ -56,12 +124,13 @@ Plugging in is enough; there is nothing to set up.
   controller, then the Wii Remotes on which a button has been pressed.
 - RESET on the Wii saves your progress and goes back to the Homebrew Channel.
 
-The code is in `ge-wii/source`: `input.c` (GameCube, and dividing the controllers over the players), `remote.c` (Wii Remote),
+## For developers
+
+After changing the code, build again with `.\build.ps1 ge-wii` or `./build.sh ge-wii`. See [notes/technical.md](notes/technical.md) for
+the design, how to test and the pitfalls we found.
+
+The code for the controllers is in `ge-wii/source`: `input.c` (GameCube, and dividing the controllers over the players), `remote.c` (Wii Remote),
 `usb_n64.c` and `switch_pad.c` (N64 controller).
-
-## How it works
-
-See [notes/technical.md](notes/technical.md) for the design, how we test and the pitfalls we found.
 
 ## Contributing
 

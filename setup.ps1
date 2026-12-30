@@ -14,4 +14,4 @@ Invoke-Step '  unpacking' { git -C $decomp -c advice.detachedHead=false checkout
 Invoke-Step 'Applying our changes' { git -C $decomp apply --unidiff-zero "$PSScriptRoot\ge-wii\patches\ge007-wii.patch" }
 Invoke-Step 'Making the function descriptions' { & "$PSScriptRoot\build.ps1" ge-wii protos }
 Invoke-Step 'Building' { & "$PSScriptRoot\build.ps1" ge-wii all }
-Write-Host 'Done: ge-wii\ge-wii.dol'
+Write-Host 'Done. The next step is .\make-card.ps1'

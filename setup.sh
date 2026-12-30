@@ -18,4 +18,4 @@ echo 'Making the function descriptions'
 sh ./build.sh ge-wii protos
 echo 'Building'
 sh ./build.sh ge-wii all
-echo 'Done: ge-wii/ge-wii.dol'
+echo 'Done. The next step is ./make-card.sh'
