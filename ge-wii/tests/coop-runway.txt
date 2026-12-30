@@ -1,0 +1,9 @@
+level 35
+coop 0
+do 200 safe 0 1
+do 200 safe 1 1
+do 280 done
+do 300 take 1 2
+do 360 used 0 3
+show 20 300
+stop 700

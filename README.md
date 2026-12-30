@@ -11,6 +11,9 @@ Made with [Claude Code](https://claude.com/claude-code).
 All levels, menus, saving, sound and four players on one screen, at around 60 frames per second.
 Played on a real Wii with a GameCube controller, a Wii Remote with Nunchuk and the N64 controller for the Switch (USB).
 
+There is also a **modified co-op version**: all twenty missions for two players on a split screen, as a separate game next to the normal one.
+See [Co-op](#co-op).
+
 ## Getting it on your Wii
 
 You build the game on your computer first. After that, everything goes onto the SD card in one go.
@@ -123,6 +126,37 @@ Plugging in is enough; there is nothing to set up.
 - Playing alone: every connected controller controls player 1. Playing together: first the GameCube ports, then the N64
   controller, then the Wii Remotes on which a button has been pressed.
 - RESET on the Wii saves your progress and goes back to the Homebrew Channel.
+
+## Co-op
+
+An extra of our own: all twenty missions for two players, on a split screen, on Agent, Secret Agent and 00 Agent. It is a second game
+next to the normal one, with its own icon and its own save, so the normal game stays as it was. You start at Dam and unlock the rest.
+This is a preview: tested in Dolphin on all missions, on a real Wii only on Dam and Facility so far.
+
+To add it, do this after step 3 and then continue with step 4:
+
+```powershell
+.\build.ps1 ge-wii coop
+```
+
+```sh
+./build.sh ge-wii coop
+```
+
+The first is for Windows, the second for Linux and macOS. The card then also gets `apps/goldeneye-coop`.
+
+Choose Co-op in the main menu; it needs two controllers. If one of you dies the other goes on, and the mission is lost when both
+are dead. You cannot hurt each other. Start (HOME on the Wii Remote) opens your watch.
+
+- One player finishing the mission is enough, and an item or objective that one of you gets counts for both.
+- Both players pick a character before the mission, from the same ones as in multiplayer: 8 at first, 33 once you have finished Cradle.
+  Whoever you will meet in the mission itself cannot be picked there.
+- Your sleeve has the colour of your character's clothes, and the hand goes with the character.
+- When a player dies, the other gets that player's weapons, ammunition and items.
+- Only one player fits in a tank; the other can take it over once it is empty.
+- The films at the start and the end of a mission show both characters.
+- Each player has a watch, in their own half of the screen. While you read it nothing can hurt you, and the other plays on; the game
+  only stands still when both are reading. The inventory page is where you pick things such as the modem and the camera.
 
 ## For developers
 

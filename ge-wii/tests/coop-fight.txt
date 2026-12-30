@@ -1,0 +1,7 @@
+level 34
+coop 2
+show 60 420
+do 400 guard 0 13
+do 402 guard 1 13
+do 1000 guards
+stop 1300

@@ -1,0 +1,15 @@
+level 34
+coop 0
+show 60 300
+do 500 guards
+do 600 safe 0 1
+do 600 safe 1 1
+do 610 guard 1 10
+do 900 guards
+do 1000 guard 0 10
+do 1300 guards
+do 1310 guard 0 12
+do 1312 guard 1 12
+2button 1400 60 2000
+do 1600 guards
+stop 1700

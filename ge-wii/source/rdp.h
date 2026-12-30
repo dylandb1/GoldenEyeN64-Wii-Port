@@ -28,7 +28,8 @@ void rdp_load_tile(uint32_t w0, uint32_t w1);
 void rdp_load_palette(uint32_t w0, uint32_t w1);
 void rdp_forget_textures(void);
 void rdp_begin_frame(void);
-void rdp_bind_tile(int number, int map, int tlut, bool smooth, RdpTexture *result);
+void rdp_bind_tile(int number, int map, int tlut, bool smooth, int smaller, RdpTexture *result);
+void rdp_bind_closeness(int map, int least);
 
 /* Turns the colour formula (G_SETCOMBINE) into TEV stages. */
 typedef struct {
@@ -36,6 +37,7 @@ typedef struct {
 } RdpCombinerUse;
 
 RdpCombinerUse rdp_combiner_use(uint32_t w0, uint32_t w1, bool two_cycles);
-int rdp_combiner_apply(uint32_t w0, uint32_t w1, bool two_cycles); /* gives the number of stages */
+/* Gives the number of stages. closeness: the mix of the two textures comes from texture 2. */
+int rdp_combiner_apply(uint32_t w0, uint32_t w1, bool two_cycles, bool closeness);
 
 #endif

@@ -10,6 +10,10 @@
  *   point 500 60 40 -20   from frame 500, for 60 frames, point with a Wii Remote (-100 to 100, y down)
  *   rbutton 500 10 4      the same for the buttons of the Wii Remote (hex, numbers of WPAD_BUTTON_...)
  *   rstick 500 60 0 70    the same for the stick of the Nunchuk
+ *   coop 0 [3 9]          only in the co-op game: start with two players, at difficulty 0, as characters 3 and 9
+ *   films                 only in the co-op game, with "coop": do not skip the films of the mission
+ *   2button, 2stick       only in the co-op game: button and stick for the second player
+ *   do 900 kill 1 0       only in the co-op game: see coop_test in coop/coop.c
  *   camera 900            at frame 900 the camera of the real Wii Remote gets the wrong form, as after signing on again
  *   nunchuk 900 5         at frame 900 the real Nunchuk drops out, and then reading it fails 5 times
  *   campaign 34 0         completes missions one after another from level 34, at difficulty 0
@@ -32,6 +36,10 @@ bool test_script_measures(void); /* "measure": count the processor's free time (
 unsigned test_script_profile_frame(void);
 int test_script_level(void);
 bool test_script_stops(void); /* "stop <frame>": as if RESET was pressed */
+int test_script_coop(void);
+int test_script_films(void);
+const int *test_script_characters(void); /* -1: not */
+const char *test_script_event(int *a, int *b); /* NULL: nothing to do now */
 bool test_script_campaign(int *level, int *difficulty);
 bool test_script_pink(void); /* "pink": an empty screen is pink, so that holes stand out */
 bool test_script_camera_breaks(void);

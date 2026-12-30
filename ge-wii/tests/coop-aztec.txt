@@ -1,0 +1,8 @@
+level 28
+coop 1
+do 200 safe 0 1
+do 200 safe 1 1
+do 280 done
+do 340 flag 0 16384
+show 20 300
+stop 700

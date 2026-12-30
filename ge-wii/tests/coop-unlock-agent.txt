@@ -1,0 +1,33 @@
+button 205 3 1000
+button 215 3 1000
+button 225 3 1000
+button 235 3 1000
+button 250 3 1000
+button 265 3 1000
+button 330 4 8000
+button 420 4 8000
+button 510 4 8000
+do 560 won 0 0
+do 570 won 1 0
+do 580 won 2 0
+do 590 won 3 0
+do 600 won 4 0
+do 610 won 5 0
+do 620 won 6 0
+do 630 won 7 0
+do 640 won 8 0
+do 650 won 9 0
+do 660 won 10 0
+do 670 won 11 0
+do 680 won 12 0
+do 690 won 13 0
+do 700 won 14 0
+do 710 won 15 0
+do 720 won 16 0
+do 730 won 17 0
+stick 800 4 0 -70
+button 840 4 8000
+stick 900 60 0 -70
+stick 970 60 70 0
+show 30 860
+stop 1080

@@ -179,7 +179,7 @@ static int emit(int stage, const Cycle *cycle, bool keep_reg2)
     return stage + 2;
 }
 
-int rdp_combiner_apply(uint32_t w0, uint32_t w1, bool two_cycles)
+int rdp_combiner_apply(uint32_t w0, uint32_t w1, bool two_cycles, bool closeness)
 {
     RdpCombinerUse use = rdp_combiner_use(w0, w1, two_cycles);
     Cycle cycles[2];
@@ -193,6 +193,15 @@ int rdp_combiner_apply(uint32_t w0, uint32_t w1, bool two_cycles)
         GX_SetTevColorOp(0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG2);
         GX_SetTevAlphaOp(0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVREG2);
         stage = 1;
+    }
+    if (closeness) { /* the first cycle has no previous result yet, so that place is free for it */
+        GX_SetTevOrder(stage, GX_TEXCOORD2, GX_TEXMAP2, GX_COLORNULL);
+        GX_SetTevOp(stage, GX_REPLACE);
+        stage++;
+        if (cycles[0].color.c == LOD)
+            cycles[0].color.c = COMB;
+        if (cycles[0].alpha.c == LOD)
+            cycles[0].alpha.c = COMB;
     }
     first = stage;
     stage = emit(stage, &cycles[0], use.texture1);

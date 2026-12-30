@@ -1,0 +1,7 @@
+level 41
+coop 0
+do 400 place 1 147
+stick 600 60 0 70
+do 900 place 0 147
+show 30 380
+stop 1300

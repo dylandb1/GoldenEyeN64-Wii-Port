@@ -1,0 +1,16 @@
+level 35
+coop 0
+do 400 object 0 4500
+stick 420 100 0 70
+button 540 4 4000
+stick 620 60 0 70
+button 700 4 2000
+do 720 object 1 4500
+2stick 740 100 0 70
+2button 860 4 4000
+do 900 hurt 0 1000
+2button 960 4 4000
+2stick 1040 60 0 70
+2button 1120 4 2000
+show 25 420
+stop 1300

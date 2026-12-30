@@ -70,7 +70,7 @@ static struct {
     uint32_t geometry_mode;
     N64Viewport viewport;
     float texture_scale[2];
-    int texture_tile;
+    int texture_tile, texture_levels; /* levels: this many smaller sizes for in the distance */
     bool texture_on;
     N64Light lights[MAX_LIGHTS + 1]; /* the last one is the ambient light */
     int light_count;
@@ -84,7 +84,7 @@ static struct {
     uint32_t mode_h, mode_l;
     uint32_t combine_w0, combine_w1;
     uint32_t primitive, environment, fog, blend, fill;
-    uint8_t prim_lod;
+    uint8_t prim_lod, least_lod;
     uint32_t color_image, depth_image;
     int screen_width;
     uint32_t scissor_w0, scissor_w1;
@@ -107,6 +107,7 @@ static struct {
     bool perspective;
     int tile;
     bool use[2];
+    bool detail;
     RdpTexture texture[2];
 } gx;
 
@@ -175,6 +176,22 @@ static void load_projection(void)
 static float screen_scale_x(void) { return (float)video_width() / rdp.screen_width; }
 static float screen_scale_y(void) { return video_height() / (rdp.screen_width * 0.75f); }
 
+#ifdef COOP
+/*
+ * The pages of the watch are made for a whole screen. With two players the game sets watch_half to 1 or 2
+ * (coop_watch_screen), and then all of it is drawn smaller, in the upper or the lower half. What is above and below
+ * the page falls off.
+ */
+#define WATCH_SIZE 0.66f
+static int watch_half;
+
+static float to_half_x(float x) { return video_width() * 0.5f + (x - video_width() * 0.5f) * WATCH_SIZE; }
+static float to_half_y(float y)
+{
+    return video_height() * (watch_half * 0.5f - 0.25f) + (y - video_height() * 0.5f) * WATCH_SIZE;
+}
+#endif
+
 static void load_viewport(void)
 {
     float x = 0, y = 0, width = video_width(), height = video_height();
@@ -191,6 +208,14 @@ static void load_viewport(void)
         width = 2 * v->scale[0] * sx;
         height = 2 * v->scale[1] * sy;
     }
+#ifdef COOP
+    if (watch_half) { /* the whole screen, in the half of one player */
+        x = to_half_x(0);
+        y = to_half_y(0);
+        width = to_half_x(video_width()) - x;
+        height = to_half_y(video_height()) - y;
+    }
+#endif
     GX_SetViewport(x, y, width, height, near, near + 0.9998f);
 }
 
@@ -204,6 +229,20 @@ static void load_scissor(void)
     left = first <= 4 ? 0 : first * sx;
     right = last >= (rdp.screen_width - 1) * 4 ? video_width() : last * sx;
 
+#ifdef COOP
+    if (watch_half) {
+        int half_top = (watch_half - 1) * video_height() / 2, half_bottom = watch_half * video_height() / 2;
+
+        left = to_half_x(left);
+        right = to_half_x(right);
+        top = to_half_y(top);
+        bottom = to_half_y(bottom);
+        if (top < half_top)
+            top = half_top;
+        if (bottom > half_bottom)
+            bottom = half_bottom;
+    }
+#endif
     if (right > video_width())
         right = video_width();
     if (bottom > video_height())
@@ -219,13 +258,17 @@ static GXColor to_gx_color(uint32_t c)
 
 static void load_colors(void)
 {
-    /* With mipmaps the N64 chooses between two sizes; we always take the sharpest (0). */
+    /* With mipmaps GX mixes the sizes itself, so the formula always gets the first one (0). */
     GXColor lod = {0, rdp.prim_lod, 0, 0};
+    uint32_t amount;
 
     GX_SetTevColor(GX_TEVREG0, to_gx_color(rdp.primitive));
     GX_SetTevColor(GX_TEVREG1, to_gx_color(rdp.environment));
     GX_SetTevKColor(GX_KCOLOR0, lod);
     GX_SetTevKColor(GX_KCOLOR1, to_gx_color(rdp.fog));
+    amount = rdp.fog & 0xFF;
+    GX_SetTevKColor(GX_KCOLOR2, (GXColor){(rdp.fog >> 24) * amount / 255, (rdp.fog >> 16 & 0xFF) * amount / 255,
+                                          (rdp.fog >> 8 & 0xFF) * amount / 255, 255});
 }
 
 static int cycle_type(void) { return (rdp.mode_h >> 20) & 3; }
@@ -236,6 +279,27 @@ static bool fog_active(void)
     return cycle_type() == CYCLE_2 && (rdp.mode_l >> 30) == 3 && ((rdp.mode_l >> 26) & 3) == 2;
 }
 
+/* The other kind: one amount for the whole object, the alpha of the fog colour itself. The game
+ * uses it for people and loose objects, both for the fog and for the shadow of the room. */
+static bool even_fog_active(void)
+{
+    return cycle_type() == CYCLE_2 && (rdp.mode_l >> 30) == 3 && ((rdp.mode_l >> 26) & 3) == 1 &&
+           (rdp.fog & 0xFF);
+}
+
+/* A photo that fades to the fog colour at its edges: Bond's portrait in the folder. */
+static bool edge_fade_active(void)
+{
+    return cycle_type() == CYCLE_2 && (rdp.mode_l >> 30) == 0 && ((rdp.mode_l >> 26) & 3) == 2 &&
+           ((rdp.mode_l >> 22) & 3) == 3;
+}
+
+/* Does the game let the drawing chip choose between sizes of a texture? */
+static bool sizes_active(void) { return cycle_type() == CYCLE_2 && (rdp.mode_h >> 16 & 1) && !gx.rect; }
+
+/* A coarse texture that turns into a fine one close by, such as the ground at the dam. */
+static bool detail_active(void) { return sizes_active() && (rdp.mode_h >> 17 & 3) == 2; }
+
 static void load_blending(void)
 {
     int shift = cycle_type() == CYCLE_2 ? 16 : 18;
@@ -243,8 +307,11 @@ static void load_blending(void)
     int memory = (rdp.mode_l >> (shift + 4)) & 3;       /* M */
     int memory_alpha = (rdp.mode_l >> shift) & 3;       /* B */
     int threshold = 0;
+    bool dissolve = cycle_type() < CYCLE_COPY && (rdp.mode_l & 3) == 3 && !(rdp.mode_l & FORCE_BL);
 
-    if (cycle_type() >= CYCLE_COPY || !(rdp.mode_l & FORCE_BL) || memory != 1 || source_alpha == 3)
+    if (dissolve) /* the N64 leaves out random pixels; on average that is the same as mixing */
+        GX_SetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    else if (cycle_type() >= CYCLE_COPY || !(rdp.mode_l & FORCE_BL) || memory != 1 || source_alpha == 3)
         GX_SetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_COPY);
     else
         GX_SetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA,
@@ -276,6 +343,7 @@ static void load_mode(void)
     uint32_t cull = rsp.geometry_mode & (G_CULL_FRONT | G_CULL_BACK);
     RdpCombinerUse use = {false, false};
     int stages = 1;
+    bool detail = false;
 
     /* N64: the front is counter-clockwise. GX: clockwise. So the other way round. */
     if (gx.rect || !cull)
@@ -299,7 +367,8 @@ static void load_mode(void)
         bool two = cycle_type() == CYCLE_2;
 
         use = rdp_combiner_use(rdp.combine_w0, rdp.combine_w1, two);
-        stages = rdp_combiner_apply(rdp.combine_w0, rdp.combine_w1, two);
+        detail = use.texture0 && use.texture1 && detail_active();
+        stages = rdp_combiner_apply(rdp.combine_w0, rdp.combine_w1, two, detail);
         if (fog_active() && (rsp.geometry_mode & G_FOG)) {
             GX_SetTevOrder(stages, GX_TEXCOORDNULL, GX_TEXMAP_NULL, GX_COLOR0A0);
             GX_SetTevKColorSel(stages, GX_TEV_KCSEL_K1);
@@ -308,14 +377,36 @@ static void load_mode(void)
             GX_SetTevAlphaIn(stages, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
             GX_SetTevAlphaOp(stages, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
             stages++;
+        } else if (edge_fade_active()) {
+            GX_SetTevOrder(stages, GX_TEXCOORDNULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+            GX_SetTevKColorSel(stages, GX_TEV_KCSEL_K1);
+            GX_SetTevColorIn(stages, GX_CC_KONST, GX_CC_CPREV, GX_CC_RASA, GX_CC_ZERO);
+            GX_SetTevColorOp(stages, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GX_SetTevAlphaIn(stages, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+            GX_SetTevAlphaOp(stages, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            stages++;
+        }
+    }
+    if (even_fog_active()) { /* colour * (1 - amount), and then + fog colour * amount */
+        for (int i = 0; i < 2; i++, stages++) {
+            GX_SetTevOrder(stages, GX_TEXCOORDNULL, GX_TEXMAP_NULL, GX_COLORNULL);
+            GX_SetTevKColorSel(stages, i ? GX_TEV_KCSEL_K2 : GX_TEV_KCSEL_K1_A);
+            if (i)
+                GX_SetTevColorIn(stages, GX_CC_KONST, GX_CC_ZERO, GX_CC_ZERO, GX_CC_CPREV);
+            else
+                GX_SetTevColorIn(stages, GX_CC_CPREV, GX_CC_ZERO, GX_CC_KONST, GX_CC_ZERO);
+            GX_SetTevColorOp(stages, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+            GX_SetTevAlphaIn(stages, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_APREV);
+            GX_SetTevAlphaOp(stages, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
         }
     }
     GX_SetNumTevStages(stages);
-    GX_SetNumTexGens(use.texture1 ? 2 : use.texture0 ? 1 : 0);
-    if (use.texture0 != gx.use[0] || use.texture1 != gx.use[1])
+    GX_SetNumTexGens(detail ? 3 : use.texture1 ? 2 : use.texture0 ? 1 : 0);
+    if (use.texture0 != gx.use[0] || use.texture1 != gx.use[1] || detail != gx.detail)
         dirty |= DIRTY_TEXTURE;
     gx.use[0] = use.texture0;
     gx.use[1] = use.texture1;
+    gx.detail = detail;
     load_blending();
 }
 
@@ -342,14 +433,30 @@ static void load_textures(void)
     int tlut = (rdp.mode_h >> 14) & 3;
     bool smooth = ((rdp.mode_h >> 12) & 3) != 0 && cycle_type() != CYCLE_COPY;
 
+    bool sizes = sizes_active();
+
     if (tlut < 2)
         tlut = 0;
     for (int i = 0; i < 2; i++)
         if (gx.use[i]) {
+            /* With sizes, both textures are the same one; with detail, the first is the fine one. */
+            int tile = gx.tile + (sizes && !gx.detail ? 0 : i);
+
             stats.binds++;
-            rdp_bind_tile(gx.tile + i, GX_TEXMAP0 + i, tlut, smooth, &gx.texture[i]);
+            rdp_bind_tile(tile, GX_TEXMAP0 + i, tlut, smooth,
+                          sizes && (i || !gx.detail) ? rsp.texture_levels : 0, &gx.texture[i]);
             load_texture_matrix(i, smooth && !gx.rect);
         }
+    if (gx.detail) {
+        float scale = rdp.mode_h & TEXTURE_PERSPECTIVE ? 1.0f : 0.5f;
+        Mtx m;
+
+        memset(m, 0, sizeof(m));
+        m[0][0] = scale * screen_scale_x(); /* the N64 counts in its own, larger pixels */
+        m[1][1] = scale * screen_scale_y();
+        GX_LoadTexMtxImm(m, GX_TEXMTX2, GX_MTX2x4);
+        rdp_bind_closeness(GX_TEXMAP2, rdp.least_lod);
+    }
 }
 
 /* Draws all collected triangles. Needed before a setting changes. */
@@ -954,6 +1061,7 @@ static void begin_frame(void)
     GX_SetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHTNULL, GX_DF_NONE, GX_AF_NONE);
     GX_SetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0);
     GX_SetTexCoordGen(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX1);
+    GX_SetTexCoordGen(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX2);
     GX_SetColorUpdate(GX_TRUE);
     memset(&gx, 0, sizeof(gx));
     dirty = DIRTY_ALL;
@@ -1011,6 +1119,10 @@ Fast3dStats fast3d_run(const Gfx *list)
             rsp.texture_scale[0] = (w1 >> 16) / (65536.0f * 32.0f);
             rsp.texture_scale[1] = (w1 & 0xFFFF) / (65536.0f * 32.0f);
             rsp.texture_tile = (w0 >> 8) & 7;
+            if (rsp.texture_levels != (int)((w0 >> 11) & 7)) {
+                rsp.texture_levels = (w0 >> 11) & 7;
+                dirty |= DIRTY_TEXTURE;
+            }
             rsp.texture_on = w0 & 0xFF;
             break;
         case G_DL:
@@ -1056,12 +1168,18 @@ Fast3dStats fast3d_run(const Gfx *list)
             if (rdp.prim_lod != (w0 & 0xFF))
                 dirty |= DIRTY_COLORS;
             rdp.prim_lod = w0;
+            if (rdp.least_lod != ((w0 >> 8) & 31)) {
+                rdp.least_lod = (w0 >> 8) & 31;
+                dirty |= DIRTY_TEXTURE;
+            }
             set_color(&rdp.primitive, w1);
             break;
         case G_SETENVCOLOR:
             set_color(&rdp.environment, w1);
             break;
         case G_SETFOGCOLOR:
+            if (!(rdp.fog & 0xFF) != !(w1 & 0xFF))
+                dirty |= DIRTY_MODE; /* see even_fog_active */
             set_color(&rdp.fog, w1);
             break;
         case G_SETBLENDCOLOR:
@@ -1125,8 +1243,16 @@ Fast3dStats fast3d_run(const Gfx *list)
             list += 2;
             break;
 
-        case G_SPNOOP:
         case G_NOOP:
+#ifdef COOP
+            if ((w1 & ~3) == 0x57415400 && watch_half != (int)(w1 & 3)) { /* coop_watch_screen */
+                flush();
+                watch_half = w1 & 3;
+                dirty |= DIRTY_SCISSOR | DIRTY_PROJECTION;
+            }
+#endif
+            break;
+        case G_SPNOOP:
         case G_RDPHALF_1:
         case G_RDPHALF_2:
         case G_RDPFULLSYNC:

@@ -427,8 +427,40 @@ static int choose_format(const RdpTile *tile, int tlut)
     return tile->fmt == FMT_IA ? GX_TF_IA4 : GX_TF_I8;
 }
 
-/* Prepares this tile's texture at GX place map. tlut: 0 none, 2 RGBA16, 3 IA16. */
-void rdp_bind_tile(int number, int map, int tlut, bool smooth, RdpTexture *result)
+/*
+ * The tiles after this one may hold the same texture, each time half as large, for in the distance.
+ * Gives how many of those GX can use; it only does this for sizes that are a power of 2.
+ */
+static int count_smaller(int number, int wanted, int width, int height)
+{
+    const RdpTile *tile = &rdp_tiles[number];
+    int found = 0;
+    uint8_t ignore;
+
+    if ((width & (width - 1)) || (height & (height - 1)))
+        return 0;
+    while (found < wanted && number + found + 1 < 8 && (width > 1 || height > 1)) {
+        const RdpTile *next = &tile[found + 1];
+
+        width = width > 1 ? width >> 1 : 1;
+        height = height > 1 ? height >> 1 : 1;
+        if (next->fmt != tile->fmt || next->siz != tile->siz || next->palette != tile->palette ||
+            next->tmem < tile[found].tmem ||
+            side(next->uls, next->lrs, next->masks, next->cms, &ignore) != width ||
+            side(next->ult, next->lrt, next->maskt, next->cmt, &ignore) != height)
+            break;
+        found++;
+    }
+    return found;
+}
+
+static int half_size(int size, int times) { return size >> times ? size >> times : 1; }
+
+/*
+ * Prepares this tile's texture at GX place map. tlut: 0 none, 2 RGBA16, 3 IA16.
+ * smaller: at most this many of the next tiles hold the texture for in the distance.
+ */
+void rdp_bind_tile(int number, int map, int tlut, bool smooth, int smaller, RdpTexture *result)
 {
     const RdpTile *tile = &rdp_tiles[number & 7];
     uint8_t wrap_s, wrap_t;
@@ -438,21 +470,33 @@ void rdp_bind_tile(int number, int map, int tlut, bool smooth, RdpTexture *resul
     int rows = tile->maskt && (1 << tile->maskt) < height ? 1 << tile->maskt : height;
     uint32_t begin = tile->tmem * 8;
     uint32_t used = rows * tile->line * (tile->siz == SIZ_32 ? 16 : 8);
+    int levels = smaller ? count_smaller(number & 7, smaller, width, height) : 0;
     uint32_t key[2] = {0x811C9DC5, 0x12345678};
     uint32_t shape[4] = {
         width << 16 | height,
         (uint32_t)gx_format << 24 | tile->siz << 20 | tile->line << 8 | wrap_s << 4 | wrap_t,
         tile->masks << 12 | tile->maskt << 8 | tile->cms << 4 | tile->cmt,
-        (uint32_t)tlut << 8 | tile->palette,
+        (uint32_t)levels << 16 | (uint32_t)tlut << 8 | tile->palette,
     };
     CachedTexture *entry;
     uint32_t slot;
 
     if (!arena)
         reset_cache();
+    if (levels) { /* the last one has the highest place */
+        const RdpTile *last = &tile[levels];
+        int last_rows = half_size(height, levels);
+
+        used = last->tmem * 8 - begin + last_rows * last->line * (tile->siz == SIZ_32 ? 16 : 8);
+    }
     if (used > TMEM_SIZE - begin)
         used = TMEM_SIZE - begin;
     hash(key, shape, sizeof(shape));
+    for (int i = 1; i <= levels; i++) {
+        uint32_t place = tile[i].tmem << 16 | tile[i].line;
+
+        hash(key, &place, sizeof(place));
+    }
     for (int i = load_count - 1; i >= 0; i--) {
         if (loads[i].to < begin + used && loads[i].to + loads[i].size > begin)
             hash(key, loads[i].key, sizeof(loads[i].key));
@@ -476,7 +520,7 @@ void rdp_bind_tile(int number, int map, int tlut, bool smooth, RdpTexture *resul
             break;
     }
     if (!entry->width) {
-        uint32_t size = GX_GetTexBufferSize(width, height, gx_format, GX_FALSE, 0);
+        uint32_t size = GX_GetTexBufferSize(width, height, gx_format, levels > 0, levels);
         uint8_t *out;
 
         if (arena_used + size > ARENA_SIZE || cache_count > CACHE_SIZE * 3 / 4) {
@@ -489,15 +533,21 @@ void rdp_bind_tile(int number, int map, int tlut, bool smooth, RdpTexture *resul
         cache_count++;
         rdp_texture_misses++;
         finish_loads();
-        convert(out, tile, width, height, gx_format, tlut);
+        for (int i = 0, at = 0; i <= levels; i++) {
+            int w = half_size(width, i), h = half_size(height, i);
+
+            convert(out + at, &tile[i], w, h, gx_format, tlut);
+            at += GX_GetTexBufferSize(w, h, gx_format, GX_FALSE, 0);
+        }
         DCFlushRange(out, size);
         entry->key[0] = key[0];
         entry->key[1] = key[1];
         entry->width = width;
         entry->height = height;
-        GX_InitTexObj(&entry->object, out, width, height, gx_format, wrap_s, wrap_t, GX_FALSE);
+        GX_InitTexObj(&entry->object, out, width, height, gx_format, wrap_s, wrap_t, levels > 0);
+        GX_InitTexObjLOD(&entry->object, GX_LINEAR, GX_LINEAR, 0, levels, 0, GX_FALSE, GX_FALSE, GX_ANISO_1);
     }
-    GX_InitTexObjFilterMode(&entry->object, smooth ? GX_LINEAR : GX_NEAR,
+    GX_InitTexObjFilterMode(&entry->object, !smooth ? GX_NEAR : levels ? GX_LIN_MIP_LIN : GX_LINEAR,
                             smooth ? GX_LINEAR : GX_NEAR);
     GX_LoadTexObj(&entry->object, map);
 
@@ -508,4 +558,36 @@ void rdp_bind_tile(int number, int map, int tlut, bool smooth, RdpTexture *resul
     result->offset_t = -(tile->ult * 0.25f) / height;
     result->half_s = 0.5f / width;
     result->half_t = 0.5f / height;
+}
+
+#define CLOSENESS_SIDE 16
+
+/*
+ * A texture that says how close a surface is: 1/16 for large texels up to 1 for texels of at most
+ * one pixel. For that every smaller size holds the next value, and GX itself chooses the size.
+ * least: the lowest value the game wants, in steps of 1/32.
+ */
+void rdp_bind_closeness(int map, int least)
+{
+    static uint8_t texels[32][32 * 12] __attribute__((aligned(32)));
+    static GXTexObj objects[32];
+    static bool ready[32];
+
+    least &= 31;
+    if (!ready[least]) {
+        uint8_t *out = texels[least];
+
+        for (int i = 0; i <= 4; i++) {
+            uint32_t size = GX_GetTexBufferSize(CLOSENESS_SIDE >> i, CLOSENESS_SIDE >> i, GX_TF_I8, GX_FALSE, 0);
+            int value = i ? (16 << i) - 1 : 8;
+
+            memset(out, value < least * 8 ? least * 8 : value, size);
+            out += size;
+        }
+        DCFlushRange(texels[least], sizeof(texels[least]));
+        GX_InitTexObj(&objects[least], texels[least], CLOSENESS_SIDE, CLOSENESS_SIDE, GX_TF_I8, GX_REPEAT, GX_REPEAT, GX_TRUE);
+        GX_InitTexObjLOD(&objects[least], GX_LIN_MIP_LIN, GX_LINEAR, 0, 4, 0, GX_FALSE, GX_FALSE, GX_ANISO_1);
+        ready[least] = true;
+    }
+    GX_LoadTexObj(&objects[least], map);
 }

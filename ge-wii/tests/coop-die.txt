@@ -1,0 +1,7 @@
+level 34
+coop 0
+show 60 300
+do 500 guards
+do 600 hurt 0 200
+do 1600 hurt 1 200
+stop 2500

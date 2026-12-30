@@ -1,0 +1,9 @@
+level 26
+coop 0
+do 200 safe 0 1
+do 200 safe 1 1
+do 280 done
+do 320 place 0 22
+do 420 place 0 153
+show 20 300
+stop 700

@@ -4,7 +4,7 @@
 set -u
 out=/tmp/protos; rm -rf $out; mkdir -p $out
 export CC FLAGS out GE
-one() { n=${1//\//_}; $CC $FLAGS -Wno-error -Wimplicit-function-declaration -fpermissive -aux-info $out/$n.aux -c $GE/$1 -o /dev/null 2> $out/$n.err; echo "$? $1" > $out/$n.rc; }
+one() { n=${1//\//_}; $CC $FLAGS -include include/wii_coop.h -Wno-error -Wimplicit-function-declaration -fpermissive -aux-info $out/$n.aux -c $GE/$1 -o /dev/null 2> $out/$n.err; echo "$? $1" > $out/$n.rc; }
 export -f one
 (cd $GE && find src -name '*.c') | xargs -P 10 -I{} bash -c 'one {}'
 grep -hv '^0 ' $out/*.rc

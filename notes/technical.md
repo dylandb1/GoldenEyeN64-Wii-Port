@@ -72,10 +72,40 @@ The Wii Remote with Nunchuk and the icon work there too, and the log of that Wii
 Nunchuk dropping out in Runway and coming back by itself (`nunchuk_link.c`). After signing on again you could not aim; the
 camera is now restarted, which still has to be confirmed there: the log should end with `camera form 1`. Not tested yet: the other levels on a real Wii, and most multiplayer maps.
 
+## One tick per picture
+
+The N64 mostly ran two or more ticks per picture, the Wii one. An animation that had stopped at its end frame did not go on when that end moved,
+because one tick is less than a whole frame: guards could freeze while aiming and the film after the Depot never ended. Solved in `modelTickAnim`;
+the test is `depot-film` (co-op build, one player).
+
+## Co-op
+
+The code is in `ge-wii/coop`; the places in the game that call it are marked with `#ifdef COOP`, `COOP_ON`, `RULES_PLAYER_COUNT()` or
+`VIEW_COUNT()`. The game sees two players on the screen, but plays by the rules of one. The normal game must stay the same byte for byte:
+compare the checksum of `ge-wii.dol` before and after a change.
+
+- `.\ge-wii\tools\tour.ps1 33,34 -Coop -Difficulty 2 -Seconds 50` walks through levels with two players.
+- The tests `coop-*` cover the rules: `.\ge-wii\tools\tour.ps1 coop-tank -Dol ge-wii-coop.dol -Pads 2 -Name '' -Seconds 45`.
+- In a test, `do <frame> <what> <a> <b>` puts a player somewhere, completes the objectives and so on; see `coop_test` in `coop.c`.
+- The scripts of a mission ask about "Bond". Someone counts as Bond when one living player meets the condition. Frigate (leave the boat,
+  then come back), the jump from the dam and the falls of Cradle needed their own rules.
+- Films (`coop_film.c`): the game steers one body, the first living player. The other one gets the same moves a few pictures later, next to the
+  first; `choose_place` has the exceptions per mission. `films` in a test turns the films on, `do <frame> ending` starts the closing film. Statue needs `ending 0 1056`; for Cradle use the test `coop-cradle-film`.
+- The watch: its pages keep their state in globals, so `coop_take_watch` swaps those per player. The pages are drawn for a full screen;
+  `fast3d_gx.c` shrinks them into one half, between two `gDPNoOpTag` commands.
+- `coop_meets` in `coop.c` lists who appears in which mission; those characters cannot be picked there.
+- The game has one model per weapon, with the hand and sleeve of Bond in it. `coop_hand.c` changes it right after loading: a slimmer and fairer
+  hand for a woman, a dark one for a dark character, and a sleeve in the colour of the clothes. A new character needs a line in `looks`.
+- Fog, sky and view distance are looked up by number of players (`bgfog.c`). Most missions have no entry for two, so co-op uses the ones for one player;
+  otherwise there is no fog, and Jungle drops to 25 frames per second.
+- libogc frees the Wii Remotes on exit while a last message can still arrive, which sometimes crashes. The co-op game skips that
+  (`__wrap_wiiuse_cleanup` in `nunchuk_link.c`); the normal game still has libogc's behaviour.
+
 ## A real Wii compared to Dolphin
 
 - Reading or writing a float at an address that is not a multiple of 4 crashes a real Wii (kind 6). Dolphin allows it.
 - Without `Dolphin.Core.MMU=True`, Dolphin silently carries on after reading an invalid address. The test scripts set it.
+- When a program returns to the Homebrew Channel, Dolphin does not stop at once but first runs on into random code. That can look like a crash of the game (`kind 4 at 00000000`) right after `game stopped`. The test scripts prevent it with `Dolphin.Core.EnableCheats=True`.
 
 ## Pitfalls
 

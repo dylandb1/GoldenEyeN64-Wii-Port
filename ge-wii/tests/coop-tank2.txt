@@ -1,0 +1,16 @@
+level 29
+coop 0
+do 300 safe 0 1
+do 300 safe 1 1
+do 400 object 0 4500
+stick 420 100 0 70
+button 540 4 4000
+stick 620 60 0 -70
+do 700 object 1 4500
+2stick 720 100 0 70
+button 840 4 4000
+2button 880 4 4000
+2stick 960 100 0 -70
+2button 1080 4 2000
+show 25 420
+stop 1250

@@ -29,4 +29,6 @@ void *memset(void *destination, int value, size_t size);
 void chrObjRandomSetSeed(u32 seed); /* assembly on the N64 */
 int memcmp(const void *a, const void *b, size_t size);
 
+#include "wii_coop.h"
+
 #endif

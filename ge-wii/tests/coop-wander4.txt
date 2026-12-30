@@ -1,0 +1,11 @@
+level 34
+coop 0
+do 300 safe 0 1
+do 300 safe 1 1
+wander 4 320
+do 500 guard 1 28
+do 900 guard 0 36
+do 1300 guard 1 44
+2button 520 600 2000
+show 120 400
+stop 3000

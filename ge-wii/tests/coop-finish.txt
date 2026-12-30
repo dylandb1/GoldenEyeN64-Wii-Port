@@ -1,0 +1,6 @@
+level 34
+coop 0
+show 60 300
+do 500 done
+do 600 place 1 309
+stop 1500

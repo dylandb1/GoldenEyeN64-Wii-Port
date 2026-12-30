@@ -9,6 +9,12 @@ fi
 mkdir -p sd-card/apps/goldeneye sd-card/goldeneye
 cp ge-wii/ge-wii.dol sd-card/apps/goldeneye/boot.dol
 cp ge-wii/card/* sd-card/apps/goldeneye/
+# The co-op game, if you built it (./build.sh ge-wii coop). It has its own icon and its own save.
+if [ -e ge-wii/ge-wii-coop.dol ]; then
+    mkdir -p sd-card/apps/goldeneye-coop
+    cp ge-wii/ge-wii-coop.dol sd-card/apps/goldeneye-coop/boot.dol
+    cp ge-wii/coop/card/* sd-card/apps/goldeneye-coop/
+fi
 # With an empty log.txt the game writes its messages to the card. You may remove it.
 [ -e sd-card/goldeneye/log.txt ] || : > sd-card/goldeneye/log.txt
 if [ -e baserom.u.z64 ]; then

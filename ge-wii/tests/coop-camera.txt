@@ -1,0 +1,7 @@
+level 9
+coop 0
+do 300 safe 0 1
+do 300 safe 1 1
+do 400 object 1 600
+show 30 380
+stop 1000

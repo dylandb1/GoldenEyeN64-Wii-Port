@@ -1,0 +1,6 @@
+level 20
+coop 2
+do 300 safe 0 1
+do 300 safe 1 1
+show 60 60
+stop 1100

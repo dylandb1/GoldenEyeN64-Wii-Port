@@ -1,0 +1,8 @@
+level 30
+button 100 4 8000
+button 300 4 8000
+button 450 4 8000
+do 600 done
+do 640 ending
+show 32 740
+stop 1900

@@ -21,6 +21,13 @@ static unsigned travel_from, travel_every, travel_stops, travel_skip;
 static unsigned weapon_frame, profile_frame, stop_frame;
 static unsigned show_every, show_from;
 
+#ifdef COOP
+static typeof(actions[0]) second_actions[MAX_ACTIONS];
+static struct { unsigned frame; char what[16]; int a, b; } events[MAX_ACTIONS];
+static int second_count, event_count, coop = -1, characters[2] = {0, 1};
+static bool films;
+#endif
+
 uint32_t test_frame;
 
 void test_script_load(const char *path)
@@ -53,6 +60,28 @@ void test_script_load(const char *path)
             sscanf(line, "weapon %u %d", &weapon_frame, &weapon) >= 1 ||
             sscanf(line, "show %u %u", &show_every, &show_from) >= 1)
             continue;
+#ifdef COOP
+        if (sscanf(line, "coop %d %d %d", &coop, &characters[0], &characters[1]) >= 1)
+            continue;
+        if (strncmp(line, "films", 5) == 0) {
+            films = true;
+            continue;
+        }
+        if (strncmp(line, "do ", 3) == 0) {
+            typeof(events[0]) *e = &events[event_count];
+
+            if (event_count < MAX_ACTIONS && sscanf(line, "do %u %15s %d %d", &e->frame, e->what, &e->a, &e->b) >= 2)
+                event_count++;
+            continue;
+        }
+        if (line[0] == '2') {
+            if ((sscanf(line, "2button %u %u %x", &a.from, &a.count, &a.buttons) == 3 ||
+                 sscanf(line, "2stick %u %u %d %d", &a.from, &a.count, &a.x, &a.y) == 4) &&
+                second_count < MAX_ACTIONS)
+                second_actions[second_count++] = a;
+            continue;
+        }
+#endif
         if (line[0] == 'r' || strncmp(line, "point", 5) == 0) {
             typeof(remote_actions[0]) r = {0, 0, 0, 0, 0, 0};
 
@@ -81,6 +110,23 @@ bool test_script_campaign(int *start, int *difficulty)
     return campaign;
 }
 
+#ifdef COOP
+int test_script_coop(void) { return coop; }
+int test_script_films(void) { return films; }
+const int *test_script_characters(void) { return characters; }
+
+const char *test_script_event(int *a, int *b)
+{
+    for (int i = 0; i < event_count; i++)
+        if (events[i].frame && test_frame >= events[i].frame) {
+            events[i].frame = 0;
+            *a = events[i].a;
+            *b = events[i].b;
+            return events[i].what;
+        }
+    return NULL;
+}
+#endif
 bool test_script_camera_breaks(void) { return camera_from && test_frame == camera_from; }
 bool test_script_nunchuk_drops(void) { return nunchuk_from && test_frame == nunchuk_from; }
 bool test_script_nunchuk_fails(void) { return nunchuk_fails && nunchuk_fails--; }
@@ -170,6 +216,16 @@ void test_script_input(int pad, uint16_t *buttons, int8_t *x, int8_t *y)
                     (w->stick_x > 40 ? 1 : w->stick_x < -40 ? 2 : 0) | (w->crouch ? 4 : 0);
         return;
     }
+#ifdef COOP
+    for (int i = 0; pad == 1 && i < second_count; i++)
+        if (test_frame - second_actions[i].from < second_actions[i].count) {
+            *buttons |= second_actions[i].buttons;
+            if (second_actions[i].x || second_actions[i].y) {
+                *x = second_actions[i].x;
+                *y = second_actions[i].y;
+            }
+        }
+#endif
     if (pad)
         return;
     if (campaign && test_frame > 400 && game_campaign_wants_start() && test_frame % 40 < 4)

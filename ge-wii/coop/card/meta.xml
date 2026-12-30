@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+  <name>GoldenEye Co-op</name>
+  <coder>n64decomp/007, goldeneye-pc-port and GoldenEyeN64-Wii-Port</coder>
+  <version>co-op preview 3</version>
+  <release_date>20261230</release_date>
+  <short_description>All missions for two. Needs your own ROM</short_description>
+  <long_description>Runs on the Wii itself, without an emulator. Your own ROM (American version) goes on the card as goldeneye/baserom.u.z64.
+
+CO-OP
+All twenty missions, for exactly two players. Choose Co-op in the main menu; it needs two controllers.
+If one player dies the other goes on. The mission is lost when both are dead. A player who dies leaves weapons and items to the other. You cannot hurt each other.
+Start: your own watch, with the objectives and all your items. The other one plays on; nothing can hurt you while you read. This game has its own save.
+
+GAMECUBE CONTROLLER
+R shoot, L aim, A weapon, B action and reload, C-stick strafe and look.
+
+WII REMOTE WITH NUNCHUK
+Point at the screen to aim; near the edge the view turns along.
+B shoot, A action and reload, Z aim, C crouch, + and - weapon, HOME watch. Nunchuk stick: walk.
+While aiming: stick sideways leans, up and down zooms. A and B together: remote mines.
+In the menu: point, A to choose, B to go back.
+
+NINTENDO 64 CONTROLLER FOR THE SWITCH
+With its USB cable in the Wii; the buttons are those of the N64.
+
+RESET on the Wii: back to the Homebrew Channel.
+
+Non-commercial fan project, not affiliated with or endorsed by any rights holder.</long_description>
+</app>

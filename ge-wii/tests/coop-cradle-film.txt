@@ -1,0 +1,13 @@
+level 41
+coop 0
+films
+button 100 4 8000
+2button 300 4 8000
+do 500 safe 0 1
+do 500 safe 1 1
+do 580 done
+do 640 flag 0 268435456
+do 650 gone 0 0
+do 720 place 1 146
+show 50 1000
+stop 2000

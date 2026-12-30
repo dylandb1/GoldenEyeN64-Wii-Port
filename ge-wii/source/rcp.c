@@ -17,6 +17,10 @@
 #include "wii_video.h"
 
 void game_report_player(void); /* game_glue.c */
+#ifdef COOP /* coop.c */
+void coop_test_report(void);
+void coop_test(const char *what, int a, int b);
+#endif
 void game_give_weapon(int item);
 void game_campaign(int level, int difficulty);
 void game_travel(int stop, int stops, int skip);
@@ -57,6 +61,15 @@ void osSpTaskStartGo(N64Task *task)
 
         if (test_script_campaign(&first, &difficulty))
             game_campaign(first, difficulty);
+#ifdef COOP
+        {
+            int a = 0, b = 0;
+            const char *what;
+
+            while ((what = test_script_event(&a, &b)))
+                coop_test(what, a, b);
+        }
+#endif
         if (test_script_level() || test_script_wanders()) {
             int weapon = test_script_weapon(), stop, stops, skip;
 
@@ -92,6 +105,9 @@ void osSpTaskStartGo(N64Task *task)
             rdp_texture_misses = 0;
             if (test_script_level())
                 game_report_player();
+#ifdef COOP
+            coop_test_report();
+#endif
         }
         if (frame < 5 || frame % 60 == 0)
             SYS_Report("frame %u: %u commands, %u points, %u triangles, %u rectangles, %u unknown, %u us\n",

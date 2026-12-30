@@ -1,0 +1,15 @@
+level 34
+coop 0
+do 300 safe 0 1
+show 25 390
+2button 400 4 1000
+2stick 640 6 70 0
+2stick 720 6 0 -70
+stick 500 200 0 60
+2button 800 4 8000
+2button 860 4 1000
+button 1050 4 1000
+2button 1080 4 1000
+button 1230 4 1000
+2button 1230 4 1000
+stop 1400

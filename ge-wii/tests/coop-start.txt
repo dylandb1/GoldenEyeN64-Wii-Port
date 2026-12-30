@@ -1,0 +1,8 @@
+level 34
+coop 0
+show 60 60
+2stick 400 60 0 70
+stick 460 60 0 70
+2button 560 30 2000
+button 600 30 2000
+stop 1300

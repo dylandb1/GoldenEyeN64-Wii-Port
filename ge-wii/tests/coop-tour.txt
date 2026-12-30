@@ -1,0 +1,78 @@
+level 34
+coop 0
+do 300 safe 0 1
+do 300 safe 1 1
+do 400 guard 0 4
+do 400 guard 1 4
+button 415 30 2000
+2button 420 30 2000
+do 480 guard 0 5
+do 480 guard 1 31
+button 495 30 2000
+2button 500 30 2000
+do 560 guard 0 8
+do 560 guard 1 8
+button 575 30 2000
+2button 580 30 2000
+do 640 guard 0 10
+do 640 guard 1 40
+button 655 30 2000
+2button 660 30 2000
+do 720 guard 0 13
+do 720 guard 1 13
+button 735 30 2000
+2button 740 30 2000
+do 800 guard 0 17
+do 800 guard 1 49
+button 815 30 2000
+2button 820 30 2000
+do 880 guard 0 19
+do 880 guard 1 19
+button 895 30 2000
+2button 900 30 2000
+do 960 guard 0 22
+do 960 guard 1 59
+button 975 30 2000
+2button 980 30 2000
+do 1040 guard 0 25
+do 1040 guard 1 25
+button 1055 30 2000
+2button 1060 30 2000
+do 1120 guard 0 29
+do 1120 guard 1 4
+button 1135 30 2000
+2button 1140 30 2000
+do 1200 guard 0 31
+do 1200 guard 1 31
+button 1215 30 2000
+2button 1220 30 2000
+do 1280 guard 0 33
+do 1280 guard 1 8
+button 1295 30 2000
+2button 1300 30 2000
+do 1360 guard 0 40
+do 1360 guard 1 40
+button 1375 30 2000
+2button 1380 30 2000
+do 1440 guard 0 44
+do 1440 guard 1 13
+button 1455 30 2000
+2button 1460 30 2000
+do 1520 guard 0 49
+do 1520 guard 1 49
+button 1535 30 2000
+2button 1540 30 2000
+do 1600 guard 0 55
+do 1600 guard 1 19
+button 1615 30 2000
+2button 1620 30 2000
+do 1680 guard 0 59
+do 1680 guard 1 59
+button 1695 30 2000
+2button 1700 30 2000
+do 1760 guard 0 62
+do 1760 guard 1 25
+button 1775 30 2000
+2button 1780 30 2000
+show 40 440
+stop 1900

@@ -203,3 +203,13 @@ void nunchuk_link_check(int remote, unsigned extension, bool fresh)
         s->stuck = 0;
     }
 }
+
+#ifdef COOP
+/* When the program stops, libogc gives back the memory of the remotes while a last message from one can still come in,
+ * and then crashes. The memory does not matter any more by then, so it stays as it is. */
+void __wrap_wiiuse_cleanup(Remote **wm, int count)
+{
+    (void)wm;
+    (void)count;
+}
+#endif

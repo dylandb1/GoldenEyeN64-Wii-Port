@@ -70,16 +70,25 @@ ifdef TYPES
 CFLAGS   += -flto
 WIIFLAGS += -flto
 endif
+# "make coop" builds ge-wii-coop.dol, the co-op game. See coop/coop.h.
+ifdef COOP
+CFLAGS   += -DCOOP -Icoop
+WIIFLAGS += -DCOOP
+GLUE     += $(BUILD)/wii/coop.o $(BUILD)/wii/coop_hand.o $(BUILD)/wii/coop_film.o
+WRAP     := ,--wrap=wiiuse_cleanup
+endif
 LIBS     := -L$(OGC)/lib/wii -lfat -lwiiuse -lbte -logc -lm
 
-.PHONY: all protos missing checkrom clean
+.PHONY: all coop protos missing checkrom clean
 all: ge-wii.dol
+coop:
+	@$(MAKE) COOP=1 BUILD=build/coop ge-wii-coop.dol
 
-ge-wii.dol: $(BUILD)/ge-wii.elf
+ge-wii.dol ge-wii-coop.dol: $(BUILD)/ge-wii.elf
 	@/opt/devkitpro/tools/bin/elf2dol $< $@
 
 $(BUILD)/ge-wii.elf: $(OBJECTS) $(ROMSYMS) $(WII) $(GLUE)
-	@$(CC) -g $(MACHDEP) $(if $(TYPES),-flto=12 -Wlto-type-mismatch) -Wl,-Map,$(BUILD)/ge-wii.map,--wrap=SYS_Report,--wrap=wiiuse_read_data,--wrap=wiiuse_handshake_expansion_start $^ $(LIBS) -o $@
+	@$(CC) -g $(MACHDEP) $(if $(TYPES),-flto=12 -Wlto-type-mismatch) -Wl,-Map,$(BUILD)/ge-wii.map,--wrap=SYS_Report,--wrap=wiiuse_read_data,--wrap=wiiuse_handshake_expansion_start$(WRAP) $^ $(LIBS) -o $@
 
 $(BUILD)/wii/%.o: source/%.c
 	@mkdir -p $(@D)
@@ -89,7 +98,11 @@ $(BUILD)/wii/%.o: ../common/%.c
 	@mkdir -p $(@D)
 	$(CC) $(WIIFLAGS) -c $< -o $@
 
-$(GLUE): source/game_glue.c Makefile
+$(BUILD)/wii/game_glue.o: source/game_glue.c Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -Isource $(PRELUDE) -MMD -c $< -o $@
+
+$(BUILD)/wii/coop.o $(BUILD)/wii/coop_hand.o $(BUILD)/wii/coop_film.o: $(BUILD)/wii/%.o: coop/%.c Makefile
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) -Isource $(PRELUDE) -MMD -c $< -o $@
 
@@ -108,7 +121,7 @@ $(BUILD)/%.o: $(GE)/%.c Makefile
 	 if [ $$status -ne 0 ]; then echo "FAILED $<"; grep -E 'error:' $@.log | head -5; fi; exit $$status
 
 clean:
-	rm -rf $(BUILD) ge-wii.dol
+	rm -rf $(BUILD) ge-wii.dol ge-wii-coop.dol
 
 -include $(OBJECTS:.o=.d) $(TABLES:.o=.d) $(WII:.o=.d) $(GLUE:.o=.d)
 

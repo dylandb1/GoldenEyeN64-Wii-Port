@@ -1,0 +1,10 @@
+level 34
+coop 0
+films
+show 20 560
+button 100 4 8000
+2button 300 4 8000
+do 500 done
+button 520 4 1000
+do 700 place 1 309
+stop 1300

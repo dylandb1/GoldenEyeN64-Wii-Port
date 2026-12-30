@@ -30,6 +30,9 @@ void osStartThread(void *key);
 void mainproc(void *argument);
 void input_stop_rumble(void);
 uint32_t decompressdata(const uint8_t *packed, uint8_t *out, void *work); /* decompress.c */
+#ifdef COOP
+void coop_test_start(int difficulty, const int *characters, int films); /* coop.c */
+#endif
 extern int32_t g_StageNum; /* boss.c: the level the game starts in */
 
 volatile uint64_t free_ticks;
@@ -167,6 +170,10 @@ int main(int argc, char **argv)
     test_script_load("sd:/goldeneye/test.txt");
     if (test_script_level())
         g_StageNum = test_script_level();
+#ifdef COOP
+    if (test_script_coop() >= 0)
+        coop_test_start(test_script_coop(), test_script_characters(), test_script_films());
+#endif
     SYS_Report("ROM loaded, game starts\n");
     osCreateThread(&game_thread, 3, mainproc, NULL, NULL, 10);
     osStartThread(&game_thread);

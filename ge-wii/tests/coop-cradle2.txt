@@ -1,0 +1,10 @@
+level 41
+coop 0
+do 200 safe 0 1
+do 200 safe 1 1
+do 280 done
+do 340 flag 0 268435456
+do 350 gone 0 0
+do 420 place 1 146
+show 30 300
+stop 900

@@ -16,6 +16,11 @@
 
 #define LOG_SIZE (32 * 1024)
 #define RETRIES  5
+#ifdef COOP /* the co-op game keeps its own save */
+#define SAVE     "coop"
+#else
+#define SAVE     "save"
+#endif
 
 static const char *device = "sd:";
 static bool log_to_card;
@@ -49,7 +54,7 @@ static const char *path(const char *name)
 
 void storage_init(const char *found_device)
 {
-    static const char *names[] = {"save.eep", "save.new", "opslag.eep"};
+    static const char *names[] = {SAVE ".eep", SAVE ".new", "opslag.eep"};
     FILE *file;
 
     device = found_device;
@@ -67,7 +72,7 @@ void storage_init(const char *found_device)
         if (!log_to_card)
             failed("creating log.txt");
     }
-    for (int i = 0; i < 3; i++) { /* .new only exists if the power failed while saving, opslag is the old name */
+    for (int i = 0; i < (SAVE[0] == 's' ? 3 : 2); i++) { /* .new only exists if the power failed while saving, opslag is the old name */
         file = fopen(path(names[i]), "rb");
         if (!file)
             continue;
@@ -91,8 +96,8 @@ static bool write_save(void)
     bool good;
 
     memcpy(copy, eeprom, sizeof(copy));
-    strcpy(from, path("save.new"));
-    strcpy(to, path("save.eep"));
+    strcpy(from, path(SAVE ".new"));
+    strcpy(to, path(SAVE ".eep"));
     file = fopen(from, "wb");
     if (!file)
         return failed("opening save");
