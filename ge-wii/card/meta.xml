@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+  <name>GoldenEye 007</name>
+  <coder>n64decomp/007, goldeneye-pc-port and ge-wii</coder>
+  <version>preview 4</version>
+  <release_date>20261230</release_date>
+  <short_description>Fan port for the Wii, needs your own ROM</short_description>
+  <long_description>Runs on the Wii itself, without an emulator. Your own ROM (American version) goes on the card as goldeneye/baserom.u.z64.
+
+GAMECUBE CONTROLLER
+R shoot, L aim, A weapon, B action and reload, C-stick strafe and look, Start watch.
+
+WII REMOTE WITH NUNCHUK
+Point at the screen to aim; near the edge the view turns along.
+B shoot, A action and reload, Z aim, C crouch, + and - weapon, HOME watch. Nunchuk stick: walk.
+While aiming: stick sideways leans, up and down zooms. A and B together: remote mines.
+In the menu: point, A to choose, B to go back.
+
+NINTENDO 64 CONTROLLER FOR THE SWITCH
+With its USB cable in the Wii; the buttons are those of the N64.
+
+RESET on the Wii: back to the Homebrew Channel.
+
+Non-commercial fan project, not affiliated with or endorsed by any rights holder.</long_description>
+</app>

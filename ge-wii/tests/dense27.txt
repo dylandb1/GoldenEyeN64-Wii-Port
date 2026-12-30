@@ -1,0 +1,7 @@
+level 27
+button 200 4 1000
+button 260 4 1000
+button 320 4 1000
+tour 726 9 280
+show 75 760
+stop 3400

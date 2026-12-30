@@ -1,0 +1,8 @@
+level 33
+stick 1300 14 -50 0
+stick 1400 430 0 70
+stick 1850 14 -50 0
+stick 1880 600 0 70
+button 2500 4 2000
+button 2540 4 2000
+stick 2560 400 0 70

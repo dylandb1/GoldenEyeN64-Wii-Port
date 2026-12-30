@@ -1,0 +1,4 @@
+level 33
+show 60 1260
+stick 1300 60 60 0
+stick 1400 500 0 70

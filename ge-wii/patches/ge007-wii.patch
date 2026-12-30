@@ -1,0 +1,1360 @@
+diff --git a/include/CPPLib.h b/include/CPPLib.h
+index 6cae4b0..dd15cdb 100644
+--- a/include/CPPLib.h
++++ b/include/CPPLib.h
+@@ -255,0 +256,7 @@
++#ifdef TARGET_WII
++/* GCC refuses _##x##_ with a number like 0.1; this form does not paste anything. */
++#define IS_EMPTY(...) _IS_EMPTY_SELECT(__VA_ARGS__, ~, _IS_EMPTY_NO, _IS_EMPTY_YES)()
++#define _IS_EMPTY_SELECT(a, b, f, ...) f
++#define _IS_EMPTY_YES() 1
++#define _IS_EMPTY_NO(x, ...) 0
++#else
+@@ -256,0 +264 @@
++#endif
+diff --git a/include/PR/libaudio.h b/include/PR/libaudio.h
+index f0ee2c6..56345b7 100644
+--- a/include/PR/libaudio.h
++++ b/include/PR/libaudio.h
+@@ -437 +437 @@
+-    AL_VIB_OSC_EVT
++    AL_VIB_OSC_EVT, WII_SIGNED(ALMsg__SIGNED)
+@@ -484 +484 @@
+-    AL_MIDI_Meta            = 0xFF      /* MIDI Files only */
++    AL_MIDI_Meta            = 0xFF, WII_SIGNED(AL_MIDIstatus__SIGNED)      /* MIDI Files only */
+@@ -503 +503 @@
+-    AL_MIDI_FX3_CTRL            = 0x5D
++    AL_MIDI_FX3_CTRL            = 0x5D, WII_SIGNED(AL_MIDIctrl__SIGNED)
+@@ -508 +508 @@
+-    AL_MIDI_META_EOT            = 0x2f
++    AL_MIDI_META_EOT            = 0x2f, WII_SIGNED(AL_MIDImeta__SIGNED)
+diff --git a/include/gbi_extension.h b/include/gbi_extension.h
+index 788607e..522e219 100644
+--- a/include/gbi_extension.h
++++ b/include/gbi_extension.h
+@@ -34 +34 @@
+-    TEXTURETYPE_TILE_PRESWAPPED
++    TEXTURETYPE_TILE_PRESWAPPED, WII_SIGNED(TextureTypes__SIGNED)
+diff --git a/include/math.h b/include/math.h
+index d8186f6..7c8a9fa 100644
+--- a/include/math.h
++++ b/include/math.h
+@@ -367 +367 @@
+-        strict_ansi
++        strict_ansi, WII_SIGNED(version__SIGNED)
+diff --git a/src/audi.c b/src/audi.c
+index 511cf31..3d45e9a 100644
+--- a/src/audi.c
++++ b/src/audi.c
+@@ -361,0 +362,4 @@
++#ifdef TARGET_WII
++        s32 sp48[CUSTOM_FX_SECTION_COUNT * CUSTOM_FX_SECTION_SIZE + 2];
++        bcopy(CUSTOM_FX_PARAMS_N, sp48, sizeof(sp48));
++#else
+@@ -362,0 +367 @@
++#endif
+diff --git a/src/bondaicommands.h b/src/bondaicommands.h
+index 6246306..220e8f0 100644
+--- a/src/bondaicommands.h
++++ b/src/bondaicommands.h
+@@ -416 +416 @@
+-    GAILIST_REMOVE_CHR
++    GAILIST_REMOVE_CHR, WII_SIGNED(GAILISTID__SIGNED)
+@@ -492 +492 @@
+-    HIT_GENERALHALF = 0xC9
++    HIT_GENERALHALF = 0xC9, WII_SIGNED(HITTARGET__SIGNED)
+@@ -4509,0 +4510,4 @@
++#ifdef TARGET_WII
++#include "wii_aicommands.h"
++#endif
++
+diff --git a/src/bondconstants.h b/src/bondconstants.h
+index 45bd0ec..7d265b3 100644
+--- a/src/bondconstants.h
++++ b/src/bondconstants.h
+@@ -148 +148 @@
+-    ATTACKTYPE_TARGET    = 1 << 7  // aim/shoot at whatever is in the chrs `target` field
++    ATTACKTYPE_TARGET    = 1 << 7, WII_SIGNED(ATTACKTYPE__SIGNED)  // aim/shoot at whatever is in the chrs `target` field
+@@ -190 +190 @@
+-    CHRHIDDEN_RAND_FLINCH_8         = 0x8000  // unknown
++    CHRHIDDEN_RAND_FLINCH_8         = 0x8000, WII_SIGNED(CHRHIDDEN__SIGNED)  // unknown
+@@ -236 +236 @@
+-    CHR_RENDERPART_RIGHT_ARM
++    CHR_RENDERPART_RIGHT_ARM, WII_SIGNED(CHR_RENDER_PART__SIGNED)
+@@ -257 +257 @@
+-    CDTYPE_ALL                    = 0x003f
++    CDTYPE_ALL                    = 0x003f, WII_SIGNED(CDTYPE__SIGNED)
+@@ -278 +278 @@
+-    GUARD_SETUP_FLAG_8000                = 0x8000 // unused
++    GUARD_SETUP_FLAG_8000                = 0x8000, WII_SIGNED(GUARD_SETUP_FLAG__SIGNED) // unused
+@@ -385 +385 @@
+-    DOORFLAG_FLIP            = 0x00000008
++    DOORFLAG_FLIP            = 0x00000008, WII_SIGNED(DOORFLAG__SIGNED)
+@@ -393 +393 @@
+-    DOORSTATE_WAITING  // Waiting for sibling door to close. Eg. Dam gates
++    DOORSTATE_WAITING, WII_SIGNED(DOORSTATE__SIGNED)  // Waiting for sibling door to close. Eg. Dam gates
+@@ -407 +407 @@
+-    DOORTYPE_AZTECCHAIR
++    DOORTYPE_AZTECCHAIR, WII_SIGNED(DOORTYPE__SIGNED)
+@@ -430 +430 @@
+-    DOOR_OPEN_SOUND_18
++    DOOR_OPEN_SOUND_18, WII_SIGNED(DOOR_OPEN_SOUND__SIGNED)
+@@ -438 +438 @@
+-    DROPTYPE_HAT          = 4
++    DROPTYPE_HAT          = 4, WII_SIGNED(DROPTYPE__SIGNED)
+@@ -489 +489 @@
+-    PROPSTATE_DESTROYED = 0x80
++    PROPSTATE_DESTROYED = 0x80, WII_SIGNED(PROPSTATE__SIGNED)
+@@ -502 +502 @@
+-    STANTILEFLAG_LADDER      = 0x40
++    STANTILEFLAG_LADDER      = 0x40, WII_SIGNED(STANTILEFLAG__SIGNED)
+@@ -734 +734 @@
+-    AI_CMD_COUNT
++    AI_CMD_COUNT, WII_SIGNED(AI_CMD__SIGNED)
+@@ -933 +933 @@
+-    ANIM_MAX
++    ANIM_MAX, WII_SIGNED(ANIMATIONS__SIGNED)
+@@ -1127 +1127 @@
+-    AIRCRAFT_ANIMATION_MAX
++    AIRCRAFT_ANIMATION_MAX, WII_SIGNED(AIRCRAFT_ANIMATION__SIGNED)
+@@ -1223 +1223 @@
+-    CHEAT_MAX = CHEAT_INVALID+5
++    CHEAT_MAX = CHEAT_INVALID+5, WII_SIGNED(CHEAT_IDS__SIGNED)
+@@ -1254 +1254 @@
+-    CONTROLLER_CONFIG_CINEMA
++    CONTROLLER_CONFIG_CINEMA, WII_SIGNED(CONTROLLER_CONFIG__SIGNED)
+@@ -1301 +1301 @@
+-    SW_BLANK
++    SW_BLANK, WII_SIGNED(WALLETBOND_SWITCHNAMES__SIGNED)
+@@ -1313 +1313 @@
+-    LEN_LAST
++    LEN_LAST, WII_SIGNED(GAMELENGTH__SIGNED)
+@@ -1326 +1326 @@
+-    CUFF_FOLDER
++    CUFF_FOLDER, WII_SIGNED(CUFF_TYPES__SIGNED)
+@@ -1353 +1353 @@
+-    CROUCH_STAND
++    CROUCH_STAND, WII_SIGNED(CROUCH__SIGNED)
+@@ -1434 +1434 @@
+-    DEB_FOG
++    DEB_FOG, WII_SIGNED(DEBUG_OPTIONS__SIGNED)
+@@ -1465 +1465 @@
+-    ENVIRONMENTDATA_CINEMA    = 900
++    ENVIRONMENTDATA_CINEMA    = 900, WII_SIGNED(ENVIRONMENTDATA_IDS__SIGNED)
+@@ -1489 +1489 @@
+-    E_EXPLOSIONTYPE_COUNT
++    E_EXPLOSIONTYPE_COUNT, WII_SIGNED(E_EXPLOSIONTYPE__SIGNED)
+@@ -1520 +1520 @@
+-    EXPLOSION_DEF_21
++    EXPLOSION_DEF_21, WII_SIGNED(EXPLOSION_DEF__SIGNED)
+@@ -1569 +1569 @@
+-    GUN_ANIM_STATE_USE_ITEM
++    GUN_ANIM_STATE_USE_ITEM, WII_SIGNED(GUN_ANIMATION_STATE_IDS__SIGNED)
+@@ -1576 +1576 @@
+-    GUNHANDS
++    GUNHANDS, WII_SIGNED(GUNHAND__SIGNED)
+@@ -1596 +1596 @@
+-    HIT_TYPE_COUNT
++    HIT_TYPE_COUNT, WII_SIGNED(HIT_TYPE__SIGNED)
+@@ -1620 +1620 @@
+-    IMAGEIDS_COUNT
++    IMAGEIDS_COUNT, WII_SIGNED(IMAGEIDS__SIGNED)
+@@ -1628 +1628 @@
+-    IMGAGESIZES_COUNT
++    IMGAGESIZES_COUNT, WII_SIGNED(IMGAGESIZES__SIGNED)
+@@ -1772 +1772 @@
+-    SP_LEVEL_MAX       // 20
++    SP_LEVEL_MAX, WII_SIGNED(LEVEL_SOLO_SEQUENCE__SIGNED)       // 20
+@@ -1815 +1815 @@
+-    LEVEL_INDEX_MAX = LEVEL_INDEX_X
++    LEVEL_INDEX_MAX = LEVEL_INDEX_X, WII_SIGNED(LEVEL_INDEX__SIGNED)
+@@ -1824 +1824 @@
+-    BOTTOM_ALIGN = RIGHT_ALIGN
++    BOTTOM_ALIGN = RIGHT_ALIGN, WII_SIGNED(TEXT_ALIGNMENT__SIGNED)
+@@ -1864 +1864 @@
+-    MISSION_HEADER
++    MISSION_HEADER, WII_SIGNED(mission_setup_type__SIGNED)
+@@ -1872 +1872 @@
+-    BRIEF_MONEYPENNY
++    BRIEF_MONEYPENNY, WII_SIGNED(MISSION_BRIEFING__SIGNED)
+@@ -1902 +1902 @@
+-    MODELNODE_OPCODE_MAX
++    MODELNODE_OPCODE_MAX, WII_SIGNED(MODELNODE_OPCODE__SIGNED)
+@@ -1911 +1911 @@
+-    MODELNODE_CHILD_MAX
++    MODELNODE_CHILD_MAX, WII_SIGNED(MODELNODE_CHILD__SIGNED)
+@@ -1917 +1917 @@
+-    MODELGROUP_MTX_HAS_MATRIX2 = 0x0200
++    MODELGROUP_MTX_HAS_MATRIX2 = 0x0200, WII_SIGNED(MODEL_GROUP_MTX_BUILD_FLAGS__SIGNED)
+@@ -1925 +1925 @@
+-    BOND_MOORE
++    BOND_MOORE, WII_SIGNED(BOND__SIGNED)
+@@ -1942 +1942 @@
+-    MP_STAGE_SELECTED_MAX
++    MP_STAGE_SELECTED_MAX, WII_SIGNED(MP_STAGE_SELECTED__SIGNED)
+@@ -1954 +1954 @@
+-    MENU_FINISHED
++    MENU_FINISHED, WII_SIGNED(MPMENU__SIGNED)
+@@ -1967 +1967 @@
+-    MPSCENARIOS_MAX
++    MPSCENARIOS_MAX, WII_SIGNED(MPSCENARIOS__SIGNED)
+@@ -2034 +2034 @@
+-    M_END_SOMETHING
++    M_END_SOMETHING, WII_SIGNED(MUSIC_TRACKS__SIGNED)
+@@ -2107 +2107 @@
+-    PLAYER_OPTION_RATIO
++    PLAYER_OPTION_RATIO, WII_SIGNED(OPTIONS__SIGNED)
+@@ -2115 +2115 @@
+-    PLAYER_4
++    PLAYER_4, WII_SIGNED(PLAYER_ID__SIGNED)
+@@ -2121 +2121 @@
+-    PORTALFLAG_SPECIAL     = 0x02
++    PORTALFLAG_SPECIAL     = 0x02, WII_SIGNED(PORTALFLAGS__SIGNED)
+@@ -2155 +2155 @@
+-    ALPHA
++    ALPHA, WII_SIGNED(RGBA_ENUM__SIGNED)
+@@ -2422 +2422 @@
+-    BIG_CLANK_SFX
++    BIG_CLANK_SFX, WII_SIGNED(SFX_ID__SIGNED)
+@@ -2700 +2700 @@
+-    SHOT_REGISTER_OBJECT
++    SHOT_REGISTER_OBJECT, WII_SIGNED(SHOT_REGISTER__SIGNED)
+@@ -2707 +2707 @@
+-    SPEED_SPRINT
++    SPEED_SPRINT, WII_SIGNED(SPEED__SIGNED)
+@@ -2715 +2715 @@
+-    STAGESTATUS_COMPLETED
++    STAGESTATUS_COMPLETED, WII_SIGNED(STAGESTATUS__SIGNED)
+@@ -2764 +2764 @@
+-    LMISC        /* Cheat options */
++    LMISC, WII_SIGNED(TEXTBANK_LEVEL_INDEX__SIGNED)        /* Cheat options */
+@@ -2842 +2842 @@
+-    WATCH_ANIMATION_0xd
++    WATCH_ANIMATION_0xd, WII_SIGNED(WATCH_ANIMATION_STATE_IDS__SIGNED)
+@@ -2873 +2873 @@
+-    AWARD_QUADKILL         = 0x10000
++    AWARD_QUADKILL         = 0x10000, WII_SIGNED(AWARD__SIGNED)
+@@ -2884 +2884 @@
+-    WAYMODE_MAGIC
++    WAYMODE_MAGIC, WII_SIGNED(WAYMODE__SIGNED)
+@@ -2898 +2898 @@
+-    SPSEGMENT_BG_DL      = 15
++    SPSEGMENT_BG_DL      = 15, WII_SIGNED(SPSEGMENT__SIGNED)
+@@ -2918 +2918 @@
+-    TVCMD_ROTATEREL
++    TVCMD_ROTATEREL, WII_SIGNED(TVCMD__SIGNED)
+@@ -2932 +2932 @@
+-    CCRMLUT_FIXFOGALPHA3
++    CCRMLUT_FIXFOGALPHA3, WII_SIGNED(CCRMLUT__SIGNED)
+@@ -3024 +3024 @@
+-        BODIES_MAX
++        BODIES_MAX, WII_SIGNED(BODIES__SIGNED)
+@@ -3030 +3030 @@
+-        MALE
++        MALE, WII_SIGNED(GENDER__SIGNED)
+@@ -3084,0 +3085,5 @@
++#ifdef TARGET_WII
++        /* negative, so that the enum is signed: the game asks "head >= 0" */
++        HEAD_FIXED        = -1,
++        HEAD_RANDOM       = -0x61
++#else
+@@ -3086,0 +3092 @@
++#endif
+@@ -3432 +3438 @@
+-        PROP_MAX
++        PROP_MAX, WII_SIGNED(PROP__SIGNED)
+@@ -3798 +3804 @@
+-        PROJECTILES_TYPE_PLASTIQUE     = PROP_CHRPLASTIQUE
++        PROJECTILES_TYPE_PLASTIQUE     = PROP_CHRPLASTIQUE, WII_SIGNED(PROJECTILES__SIGNED)
+@@ -3813 +3819 @@
+-        PROP_TYPE_MAX
++        PROP_TYPE_MAX, WII_SIGNED(PROP_TYPE__SIGNED)
+@@ -3871 +3877 @@
+-        ACT_STATUS_MAX
++        ACT_STATUS_MAX, WII_SIGNED(ACT_STATUS__SIGNED)
+@@ -3951 +3957 @@
+-        ACT_TYPE_MAX
++        ACT_TYPE_MAX, WII_SIGNED(ACT_TYPE__SIGNED)
+@@ -4020 +4026 @@
+-        AMMOTYPE_MAX
++        AMMOTYPE_MAX, WII_SIGNED(AMMOTYPE__SIGNED)
+@@ -4073 +4079 @@
+-        INV_ITEM_PICKUP
++        INV_ITEM_PICKUP, WII_SIGNED(INV_ITEM_TYPE__SIGNED)
+@@ -4090 +4096 @@
+-         TICKOP_CHANGEDLIST   // The tick restructured the prop list (such as being embedded), so prop->prev is stale. The loop resumes from the prev captured before the tick.
++         TICKOP_CHANGEDLIST, WII_SIGNED(TICKOP__SIGNED)   // The tick restructured the prop list (such as being embedded), so prop->prev is stale. The loop resumes from the prev captured before the tick.
+@@ -4334 +4340 @@
+-        PROPDEF_MAX
++        PROPDEF_MAX, WII_SIGNED(PROPDEF_TYPE__SIGNED)
+@@ -4413 +4419 @@
+-        CAMERAMODE_COUNT
++        CAMERAMODE_COUNT, WII_SIGNED(CAMERAMODE__SIGNED)
+@@ -4444 +4450 @@
+-        INTROTYPE_MAX
++        INTROTYPE_MAX, WII_SIGNED(INTRO_TYPE__SIGNED)
+@@ -4465 +4471 @@
+-        INTRO_WEAPON_TYPE_RIFLE
++        INTRO_WEAPON_TYPE_RIFLE, WII_SIGNED(INTRO_WEAPON_TYPE__SIGNED)
+@@ -4476 +4482 @@
+-        MISSION_STATE_6
++        MISSION_STATE_6, WII_SIGNED(MISSION_STATE_IDS__SIGNED)
+@@ -4495 +4501 @@
+-        OBJECTIVESTATUS_FAILED
++        OBJECTIVESTATUS_FAILED, WII_SIGNED(OBJECTIVESTATUS__SIGNED)
+@@ -4509 +4515 @@
+-        TANK_RUN_STATE_RUNNING
++        TANK_RUN_STATE_RUNNING, WII_SIGNED(TANK_RUN_STATE__SIGNED)
+@@ -4518 +4524 @@
+-        COLORMODE_16BIT
++        COLORMODE_16BIT, WII_SIGNED(COLORMODE__SIGNED)
+@@ -4524 +4530 @@
+-        SCREEN_SIZE_440x330
++        SCREEN_SIZE_440x330, WII_SIGNED(SCREEN_SIZE__SIGNED)
+@@ -4531 +4537 @@
+-        SCREEN_SIZE_CINEMA
++        SCREEN_SIZE_CINEMA, WII_SIGNED(SCREEN_SIZE_OPTION__SIGNED)
+@@ -4537 +4543 @@
+-        SCREEN_RATIO_16_9
++        SCREEN_RATIO_16_9, WII_SIGNED(SCREEN_RATIO_OPTION__SIGNED)
+@@ -4550 +4556 @@
+-        VIDEOMODE_640x480 = MD_MAXIMUM
++        VIDEOMODE_640x480 = MD_MAXIMUM, WII_SIGNED(VIDEOMODE__SIGNED)
+@@ -4557 +4563 @@
+-        ZBUF_DECAL    /* G_RM_AA_ZB_*_DECAL                */
++        ZBUF_DECAL, WII_SIGNED(ZBUFMODE__SIGNED)    /* G_RM_AA_ZB_*_DECAL                */
+@@ -4602,0 +4609,5 @@
++#ifdef TARGET_WII
++/* Seven rooms and a terminator. With 4 the list ran over the local variables of
++ * chrpropsRenderPass (D96 of goldeneye-pc-port): endless loop, missing doors. */
++#define PROPRECORD_STAN_ROOM_LEN 8
++#else
+@@ -4603,0 +4615 @@
++#endif
+@@ -4852,0 +4865,4 @@
++#ifdef TARGET_WII
++#include "wii_bitflags.h"
++#endif
++
+diff --git a/src/bondtypes.h b/src/bondtypes.h
+index 53fd4fa..2d98b43 100644
+--- a/src/bondtypes.h
++++ b/src/bondtypes.h
+@@ -2278,0 +2279 @@
++#ifndef TARGET_WII /* belongs to rooms */
+@@ -2279,0 +2281 @@
++#endif
+@@ -3101 +3103 @@
+-        s32      pad; // lookpad
++        s32      lookpad; // lookpad
+@@ -4219,0 +4222,11 @@
++#ifdef TARGET_WII
++/* After the original macros: GCC demands three arguments, the code gives none. */
++#undef New_Vector
++#undef New_Coord3d
++#define New_Vector(...) {0, 0, 0}
++#define New_Coord3d(...) {0, 0, 0}
++
++extern struct ItemModelFileRecord PitemZ_entries[];
++extern struct ChrModelFileRecord c_item_entries[];
++#endif
++
+diff --git a/src/crash.c b/src/crash.c
+index 3a62ec1..d84a1bf 100644
+--- a/src/crash.c
++++ b/src/crash.c
+@@ -714,0 +715,6 @@
++#ifdef TARGET_WII /* read only, so a reference is enough */
++#define STACK_POINTER_COPY(name, source) void **name = source
++#else
++#define STACK_POINTER_COPY(name, source) void *name[STACK_POINTER_COUNT] = source
++#endif
++
+@@ -731,2 +737,2 @@
+-    void *localStackPointers1[STACK_POINTER_COUNT] = g_StackPtrs1;
+-    void *localStackPointers2[STACK_POINTER_COUNT] = g_StackPtrs2;
++    STACK_POINTER_COPY(localStackPointers1, g_StackPtrs1);
++    STACK_POINTER_COPY(localStackPointers2, g_StackPtrs2);
+@@ -769 +775 @@
+-    void *localStackPointers3[STACK_POINTER_COUNT] = g_StackPtrs3;
++    STACK_POINTER_COPY(localStackPointers3, g_StackPtrs3);
+diff --git a/src/game/bg.c b/src/game/bg.c
+index 858c35e..2c0e8e4 100644
+--- a/src/game/bg.c
++++ b/src/game/bg.c
+@@ -65 +65 @@
+-    VISOP_ENDIF = 0x5c
++    VISOP_ENDIF = 0x5c, WII_SIGNED(GlobalVisOpcode__SIGNED)
+@@ -228,0 +229,7 @@
++#ifdef TARGET_WII
++/* GCC does not allow a flexible array inside an array; the code reads separate bytes anyway. */
++u8 specialportalarray[] = {
++    0x03, 0x2C,0x2E,0x32, 0x37,0x3E,0x3F,0x4E, 0x56,0x59,0x5D,0x72, 0x76,0x79,0x7A,0xFF,
++    0x11, 0x00,0x3A,0xFF
++};
++#else
+@@ -234,0 +242 @@
++#endif
+@@ -337,0 +346,4 @@
++#ifdef TARGET_WII
++    /* The original relies on g_BgCurrentRoom being directly behind the table. */
++    end = specialportalarray + sizeof(specialportalarray);
++#else
+@@ -338,0 +351 @@
++#endif
+@@ -5110 +5123 @@
+-        #define osSyncPrintf(x)
++        #define osSyncPrintf(...)
+diff --git a/src/game/bondinv.c b/src/game/bondinv.c
+index e24af90..a9f7b93 100644
+--- a/src/game/bondinv.c
++++ b/src/game/bondinv.c
+@@ -1192,0 +1193,3 @@
++#ifdef TARGET_WII /* options.c expects a float here */
++f32 bondinvGetHoffsetForIndex(int index)
++#else
+@@ -1193,0 +1197 @@
++#endif
+@@ -1197,0 +1202,3 @@
++#ifdef TARGET_WII /* options.c expects a float here */
++f32 bondinvGetVoffsetForIndex(int index)
++#else
+@@ -1198,0 +1206 @@
++#endif
+@@ -1202,0 +1211,3 @@
++#ifdef TARGET_WII /* options.c expects a float here */
++f32 bondinvGetDepthForIndex(int index)
++#else
+@@ -1203,0 +1215 @@
++#endif
+@@ -1332,0 +1345,3 @@
++#ifdef TARGET_WII /* options.c expects a float here */
++f32 bondinvGetVposWatchForIndex(int index)
++#else
+@@ -1333,0 +1349 @@
++#endif
+@@ -1337,0 +1354,3 @@
++#ifdef TARGET_WII /* options.c expects a float here */
++f32 bondinvGetHposWatchForIndex(int index)
++#else
+@@ -1338,0 +1358 @@
++#endif
+@@ -1342,0 +1363,3 @@
++#ifdef TARGET_WII /* options.c expects a float here */
++f32 bondinvGetDepthWatchForIndex(int index)
++#else
+@@ -1343,0 +1367 @@
++#endif
+@@ -1347,0 +1372,3 @@
++#ifdef TARGET_WII /* options.c expects a float here */
++f32 bondinvGetXrotWatchForIndex(int index)
++#else
+@@ -1348,0 +1376 @@
++#endif
+@@ -1352,0 +1381,3 @@
++#ifdef TARGET_WII /* options.c expects a float here */
++f32 bondinvGetYrotWatchForIndex(int index)
++#else
+@@ -1353,0 +1385 @@
++#endif
+diff --git a/src/game/bondview2.c b/src/game/bondview2.c
+index 677ea82..c645f7a 100644
+--- a/src/game/bondview2.c
++++ b/src/game/bondview2.c
+@@ -4702,0 +4703,126 @@
++#ifdef TARGET_WII
++/*
++ * Playing with a Wii Remote. The remote points at the screen: the crosshair goes there, and near the
++ * edge the view turns. The Nunchuk walks and strafes, so the control style chosen on the watch does
++ * not matter; everything is read as style 1.1.
++ */
++#include "wii_controls.h"
++s32 joyGetContDataIndex(void);
++void caclulate_gun_crosshair_position_rotation(f32 turn_x, f32 turn_y, f32 guncrossdamp, f32 gunaimdamp);
++
++#define POINTER_TURN_FROM_X   0.30f /* part of the screen where the view stays still, from the middle */
++#define POINTER_TURN_FROM_Y   0.45f
++#define POINTER_AIM_FROM      0.75f /* the same while aiming */
++#define POINTER_TURN_FULL     0.95f
++#define POINTER_SPEED         0.85f
++#define POINTER_AIM_SPEED     0.7f
++#define POINTER_CROSSHAIR_LAG 0.5f
++#define NUNCHUK_CENTER        6
++#define NUNCHUK_TILTED        40
++
++static s32 pointerTurn(f32 position, f32 from, f32 speed)
++{
++    f32 amount = ((position < 0 ? -position : position) - from) / (POINTER_TURN_FULL - from);
++
++    if (amount <= 0)
++    {
++        return 0;
++    }
++
++    if (amount > 1.0f)
++    {
++        amount = 1.0f;
++    }
++
++    amount *= 70.0f * speed;
++    return position < 0 ? -(s32) amount : (s32) amount;
++}
++
++static s32 nunchukSafe(s32 value)
++{
++    return value > NUNCHUK_CENTER ? value - NUNCHUK_CENTER : value < -NUNCHUK_CENTER ? value + NUNCHUK_CENTER : 0;
++}
++
++static void moveDataFromPointer(struct MoveData *moveData, const WiiControls *wii)
++{
++    s32 aiming = g_CurrentPlayer->insightaimmode;
++    f32 speed = aiming ? POINTER_AIM_SPEED : POINTER_SPEED;
++    s32 turn = pointerTurn(wii->x, aiming ? POINTER_AIM_FROM : POINTER_TURN_FROM_X, speed);
++    s32 pitch = pointerTurn(wii->y, aiming ? POINTER_AIM_FROM : POINTER_TURN_FROM_Y, speed);
++    s32 sideways = nunchukSafe(wii->walk_x);
++
++    moveData->canLookAhead = !aiming;
++    moveData->analogWalk = nunchukSafe(wii->walk_y);
++    moveData->disableLookAhead = 1;
++    moveData->canNaturalPitch = 1;
++    moveData->analogPitch = pitch;
++    moveData->canNaturalTurn = 1;
++    moveData->canTurnTank = 1;
++
++    if (g_PlayerIsInTank == 1)
++    {
++        /* The Nunchuk steers the tank, the remote its turret. */
++        moveData->analogTurn = aiming ? 0 : sideways;
++        moveData->analogStrafe = turn;
++    }
++    else
++    {
++        moveData->analogTurn = turn;
++        moveData->analogStrafe = aiming ? 0 : sideways;
++    }
++
++    moveData->speedVertaDown = 0;
++    moveData->speedVertaUp = 0;
++    moveData->aimTurnLeftSpeed = 0;
++    moveData->aimTurnRightSpeed = 0;
++    moveData->tankTurnLeftSpeed = 0;
++    moveData->tankTurnRightSpeed = 0;
++    moveData->digitalStepLeft = 0;
++    moveData->digitalStepRight = 0;
++}
++
++/* Works without pointing too, so also when the remote cannot see the sensor bar. */
++static void moveDataFromRemote(struct MoveData *moveData, const WiiControls *wii)
++{
++    static WiiControls previous[4];
++    WiiControls *before = &previous[get_cur_playernum()];
++    s32 aiming = g_CurrentPlayer->insightaimmode;
++    s32 scope = aiming && bondwalkItemCheckBitflags(getCurrentPlayerWeaponId(GUNRIGHT), WEAPONSTATBITFLAG_DISABLE_CROUCH);
++
++    if (wii->previous_weapon && !before->previous_weapon)
++    {
++        moveData->weaponBackOffset = 1;
++    }
++
++    /* A and the trigger together set off remote mines; the trigger alone would throw another one. */
++    if (getCurrentPlayerWeaponId(GUNRIGHT) == ITEM_REMOTEMINE && wii->detonate)
++    {
++        moveData->detonating = !before->detonate;
++        moveData->triggerOn = 0;
++        moveData->btap = 0;
++    }
++
++    if (wii->pointing && aiming)
++    {
++        moveData->rLeanLeft = wii->walk_x < -NUNCHUK_TILTED;
++        moveData->rLeanRight = wii->walk_x > NUNCHUK_TILTED;
++
++        if (scope && wii->walk_y > NUNCHUK_TILTED)
++        {
++            moveData->zoomInFovPersec = 1.0f;
++        }
++
++        if (scope && wii->walk_y < -NUNCHUK_TILTED)
++        {
++            moveData->zoomOutFovPersec = 1.0f;
++        }
++    }
++
++    moveData->crouchDown |= wii->crouch;
++    moveData->crouchUp = !moveData->crouchDown;
++    *before = *wii;
++}
++
++#define cur_player_get_control_type() (usesRemote ? CONTROLLER_CONFIG_HONEY : cur_player_get_control_type())
++#endif
++
+@@ -4755,0 +4882,5 @@
++#ifdef TARGET_WII
++    WiiControls wii;
++    s32 usesRemote = joyGetContDataIndex() == 0 && input_wii_controls(get_cur_playernum(), &wii);
++    s32 pointing;
++#endif
+@@ -5444,0 +5576,16 @@
++#ifdef TARGET_WII
++    usesRemote = usesRemote && (moveData.canSwivelGun || moveData.canManualAim);
++    pointing = usesRemote && wii.pointing;
++
++    if (usesRemote)
++    {
++        moveDataFromRemote(&moveData, &wii);
++    }
++
++    if (pointing)
++    {
++        moveDataFromPointer(&moveData, &wii);
++    }
++#undef cur_player_get_control_type
++#endif
++
+@@ -5470,0 +5618,3 @@
++#ifdef TARGET_WII
++    gunSetSightVisible(GUNSIGHTREASON_NOTAIMING, moveData.aiming || pointing);
++#else
+@@ -5471,0 +5622 @@
++#endif
+@@ -6043,0 +6195,15 @@
++#ifdef TARGET_WII
++    if (pointing)
++    {
++        s32 turret = g_PlayerIsInTank == 1 && getCurrentPlayerWeaponId(GUNRIGHT) == ITEM_TANKSHELLS;
++
++        gunSetAimType(0);
++        caclulate_gun_crosshair_position_rotation(
++            turret ? 0 : wii.x,
++            wii.y,
++            POINTER_CROSSHAIR_LAG,
++            get_ptr_item_statistics(getCurrentPlayerWeaponId(GUNRIGHT))->AimLockSpeed);
++        return;
++    }
++#endif
++
+@@ -7565 +7731 @@
+-                            if ((sp6C->chrflags << 7) >= 0)
++                            if (((s32)sp6C->chrflags << 7) >= 0)
+@@ -7568 +7734 @@
+-                            if ((sp6C->chrflags << 7) >= 0 && lvlGetControlsLockedFlag() == 0)
++                            if (((s32)sp6C->chrflags << 7) >= 0 && lvlGetControlsLockedFlag() == 0)
+diff --git a/src/game/cheat.h b/src/game/cheat.h
+index e752d7a..31b63eb 100644
+--- a/src/game/cheat.h
++++ b/src/game/cheat.h
+@@ -48 +48 @@
+-    CHEAT_MASK_1024 = (1 << 10)
++    CHEAT_MASK_1024 = (1 << 10), WII_SIGNED(CHEAT_MASK__SIGNED)
+diff --git a/src/game/chr.c b/src/game/chr.c
+index 50544ec..b4effa1 100644
+--- a/src/game/chr.c
++++ b/src/game/chr.c
+@@ -1176,0 +1177,6 @@
++#ifdef TARGET_WII /* the caller uses the address returned here */
++void *get_ptr_allocated_block_for_vertices(int param_1)
++{
++  return dynAllocate(param_1 << 4);
++}
++#else
+@@ -1180,0 +1187 @@
++#endif
+diff --git a/src/game/chraction.c b/src/game/chraction.c
+index efe9d51..d6609d3 100644
+--- a/src/game/chraction.c
++++ b/src/game/chraction.c
+@@ -2484,0 +2485,3 @@
++#ifdef TARGET_WII
++            s16 *mrs = metal_ricochet_SFX;
++#else
+@@ -2485,0 +2489 @@
++#endif
+diff --git a/src/game/chraidata.c b/src/game/chraidata.c
+index 1e9f186..a418df1 100644
+--- a/src/game/chraidata.c
++++ b/src/game/chraidata.c
+@@ -49 +49 @@
+-    lblInvincibleCheck
++    lblInvincibleCheck, WII_SIGNED(lbl__SIGNED)
+@@ -152 +152 @@
+-#if 0
++#ifdef TARGET_WII /* SWITCH() written out, as in goldeneye-pc-port */
+@@ -216 +216 @@
+-    #if 0
++#ifdef TARGET_WII /* SWITCH() written out, as in goldeneye-pc-port */
+@@ -235 +235 @@
+-        #endif
++#else
+@@ -249,0 +250 @@
++#endif
+@@ -555 +556 @@
+-        PRINT("no go!\n")                                                      /* guard can't reach bond */
++        /*PRINT("no go!\n")*/                                                      /* guard can't reach bond */
+@@ -590 +591 @@
+-        #if 0
++#ifdef TARGET_WII /* SWITCH() written out, as in goldeneye-pc-port */
+@@ -665 +666 @@
+-            PRINT("wait\n")
++            /*PRINT("wait\n")*/
+diff --git a/src/game/chrobjdata.h b/src/game/chrobjdata.h
+index 04da087..df056dc 100644
+--- a/src/game/chrobjdata.h
++++ b/src/game/chrobjdata.h
+@@ -19,0 +20 @@
++#ifndef TARGET_WII /* for the Wii this is at the bottom of bondtypes.h, where the type is known */
+@@ -20,0 +22 @@
++#endif
+@@ -565,0 +568 @@
++#ifndef TARGET_WII /* for the Wii this is at the bottom of bondtypes.h, where the type is known */
+@@ -566,0 +570 @@
++#endif
+diff --git a/src/game/chrprop.c b/src/game/chrprop.c
+index 67c901c..15f8d8c 100644
+--- a/src/game/chrprop.c
++++ b/src/game/chrprop.c
+@@ -900,0 +901,3 @@
++#ifdef TARGET_WII
++    s32 besttexture = -1; /* was left unset if no wall was hit */
++#else
+@@ -901,0 +905 @@
++#endif
+@@ -902,0 +907,3 @@
++#ifdef TARGET_WII
++    f32 negz = 0.0f; /* was left unset if nothing was hit */
++#else
+@@ -903,0 +911 @@
++#endif
+@@ -3477,0 +3486,3 @@
++#ifdef TARGET_WII
++    s32 rem[8]; /* is filled up to place 6 */
++#else
+@@ -3478,0 +3490 @@
++#endif
+diff --git a/src/game/deb_loadallmodels.c b/src/game/deb_loadallmodels.c
+index fca63aa..eb17430 100644
+--- a/src/game/deb_loadallmodels.c
++++ b/src/game/deb_loadallmodels.c
+@@ -14 +14 @@
+-    #define osSyncPrintf()
++    #define osSyncPrintf(...)
+diff --git a/src/game/debug_camera.c b/src/game/debug_camera.c
+index 0379498..dc8e7c8 100644
+--- a/src/game/debug_camera.c
++++ b/src/game/debug_camera.c
+@@ -11 +11 @@
+-    #define osSyncPrintf()
++    #define osSyncPrintf(...)
+diff --git a/src/game/debugmenu_handler.c b/src/game/debugmenu_handler.c
+index 0d0150c..fb6a094 100644
+--- a/src/game/debugmenu_handler.c
++++ b/src/game/debugmenu_handler.c
+@@ -8 +8 @@
+-    #define osSyncPrintf()
++    #define osSyncPrintf(...)
+@@ -455,0 +456,3 @@
++#ifdef TARGET_WII
++            stop_recording_ramrom();
++#else
+@@ -456,0 +460 @@
++#endif
+diff --git a/src/game/explosion.c b/src/game/explosion.c
+index d80769b..1d6a07f 100644
+--- a/src/game/explosion.c
++++ b/src/game/explosion.c
+@@ -2207,0 +2208,3 @@
++#ifdef TARGET_WII
++    ObjectRecord *sp4C; /* same layout, but Scorch claims an 8 byte alignment that objects do not have */
++#else
+@@ -2208,0 +2212 @@
++#endif
+@@ -2223,0 +2228,3 @@
++#ifdef TARGET_WII
++        sp4C = arg1->obj;
++#else
+@@ -2224,0 +2232 @@
++#endif
+@@ -2286,0 +2295,3 @@
++#ifdef TARGET_WII
++        sp4C->state &= ~(1 << arg2);
++#else
+@@ -2287,0 +2299 @@
++#endif
+diff --git a/src/game/frametiming.c b/src/game/frametiming.c
+index cb8e24a..d62accd 100644
+--- a/src/game/frametiming.c
++++ b/src/game/frametiming.c
+@@ -47,0 +48,6 @@
++#ifdef TARGET_WII
++    /* A demo plays back recorded frame times (2 or 3 ticks). Really wait for that time too. */
++    while (deltaFrames <= 6 && (s32)(((osGetCount() - copy_of_osgetcount_value_1) + 387937) / 775875) < deltaFrames)
++    {
++    }
++#endif
+@@ -87,0 +94,7 @@
++#ifdef TARGET_WII
++  /* After a hitch (loading) do not try to catch up with everything at once. */
++  if (nextFrameTime > 6)
++  {
++    nextFrameTime = 6;
++  }
++#endif
+diff --git a/src/game/front.c b/src/game/front.c
+index 0ac962f..4938da2 100644
+--- a/src/game/front.c
++++ b/src/game/front.c
+@@ -284,0 +285,3 @@
++#ifdef TARGET_WII
++#include "wii_controls.h"
++#endif
+@@ -1148,0 +1152,12 @@
++#ifdef TARGET_WII
++    WiiControls wii;
++
++    /* A Wii Remote simply points at the screen. */
++    if (input_wii_controls(PLAYER_1, &wii) && wii.pointing)
++    {
++        cursor_h_pos = getPlayer_c_screenleft() + (getPlayer_c_screenwidth() * (wii.x + 1.0f) * 0.5f);
++        cursor_v_pos = getPlayer_c_screentop() + (getPlayer_c_screenheight() * (wii.y + 1.0f) * 0.5f);
++        stickx = 0;
++        sticky = 0;
++    }
++#endif
+@@ -1514,0 +1530,4 @@
++#ifdef TARGET_WII
++    /* legal_text_ptr has no value here yet; on the Wii reading it crashes */
++    matrix_4x4_set_lookat_target(&lookatmtx, 0.0f, 0.0f, 4000.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
++#else
+@@ -1515,0 +1535 @@
++#endif
+@@ -2323,0 +2344,12 @@
++#ifdef TARGET_WII
++            /* The function reads min and max from memory as a pair (found by goldeneye-pc-port). */
++            {
++                struct coord2d xminmax, yminmax;
++
++                xminmax.f[0] = xmin;
++                xminmax.f[1] = xmax;
++                yminmax.f[0] = ymin;
++                yminmax.f[1] = ymax;
++                projectRectCornersTo2D(&folderpositions_camspace[foldernum], &xminmax, &yminmax, &folderbbox.right, &folderbbox.left);
++            }
++#else
+@@ -2324,0 +2357 @@
++#endif
+@@ -3350,0 +3384 @@
++    return DL;
+@@ -7365,0 +7400 @@
++    return DL;
+diff --git a/src/game/gun.c b/src/game/gun.c
+index 79e69c8..96923d8 100644
+--- a/src/game/gun.c
++++ b/src/game/gun.c
+@@ -1255,0 +1256,17 @@
++#ifdef TARGET_WII
++/* The zoom went per frame, and the N64 did about 2 ticks per frame. Now time counts. */
++static f32 gunZoomStep(f32 zoom)
++{
++    f32 half = sqrtf(1.0f + (zoom * 0.1f)), factor = 1.0f;
++    s32 i;
++
++    for (i = 0; i < g_ClockTimer; i++)
++    {
++        factor *= half;
++    }
++    return factor;
++}
++#else
++#define gunZoomStep(zoom) (1.0f + ((zoom) * 0.1f))
++#endif
++
+@@ -1259 +1276 @@
+-		g_CurrentPlayer->sniper_zoom *= (1.0f + (zoom * 0.1f));
++		g_CurrentPlayer->sniper_zoom *= gunZoomStep(zoom);
+@@ -1267 +1284 @@
+-			g_CurrentPlayer->camera_zoom *= (1.0f + (zoom * 0.1f));
++			g_CurrentPlayer->camera_zoom *= gunZoomStep(zoom);
+@@ -1278 +1295 @@
+-		g_CurrentPlayer->sniper_zoom /= (1.0f + (zoom * 0.1f));
++		g_CurrentPlayer->sniper_zoom /= gunZoomStep(zoom);
+@@ -1286 +1303 @@
+-			g_CurrentPlayer->camera_zoom /= (1.0f + (zoom * 0.1f));
++			g_CurrentPlayer->camera_zoom /= gunZoomStep(zoom);
+@@ -1679 +1696,5 @@
+-    s32 sp54;
++#ifdef TARGET_WII
++    s32 sp54[0x14]; /* holds up to 0x14 room numbers */
++#else
++    s32 sp54[1];
++#endif
+@@ -1739 +1760 @@
+-        bgFindRoomsAlongSegment(bondviewGetCurrentPlayersPosition3(), &pos, rooms, obj->projectile->unkCC, &sp54, &sp50, 0x14);
++        bgFindRoomsAlongSegment(bondviewGetCurrentPlayersPosition3(), &pos, rooms, obj->projectile->unkCC, sp54, &sp50, 0x14);
+@@ -1758 +1779,5 @@
+-    s32 sp94; // sp148
++#ifdef TARGET_WII
++    coord3d sp94; /* a whole point is written to it */
++#else
++    s32 sp94;
++#endif
+@@ -1848,0 +1874,3 @@
++#ifdef TARGET_WII
++    coord3d sp94; /* a whole point is written to it */
++#else
+@@ -1849,0 +1878 @@
++#endif
+@@ -1939 +1968,5 @@
+-    s32 sp94; // sp148
++#ifdef TARGET_WII
++    coord3d sp94; /* a whole point is written to it */
++#else
++    s32 sp94;
++#endif
+diff --git a/src/game/gunfire.c b/src/game/gunfire.c
+index e9a970f..4e5b0c6 100644
+--- a/src/game/gunfire.c
++++ b/src/game/gunfire.c
+@@ -2517,0 +2518,17 @@
++#ifdef TARGET_WII
++/*
++ * Automatic weapons counted frames. On the N64 a frame took about 2 ticks; at
++ * 60 frames per second they therefore fired twice as fast. Here time counts
++ * (found and solved by goldeneye-pc-port).
++ */
++static bool gunAutomaticFireDue(struct hand *h, s32 rate)
++{
++    s32 period = rate * 2;
++    s32 now = (s32)h->field_890;
++
++    return h->field_88C == 0 || (period > 0 && now / period != (now - g_ClockTimer) / period);
++}
++#else
++#define gunAutomaticFireDue(h, rate) (((s32)(h)->field_88C % (rate)) == 0)
++#endif
++
+@@ -3023 +3040 @@
+-                    if (((s32) handptr->field_88C % bondwalkItemGetAutomaticFiringRate(var_s1)) == 0)
++                    if (gunAutomaticFireDue(handptr, bondwalkItemGetAutomaticFiringRate(var_s1)))
+@@ -3102,0 +3120,4 @@
++                        #ifdef TARGET_WII
++                        /* keep in step with the shots above */
++                        handptr->field_A4C = ((s32)bondwalkItemGetSoundTriggerRate(var_s1) | (g_ClockTimer >= 2 ? 0 : 1)) + g_GlobalTimer;
++#else
+@@ -3103,0 +3125 @@
++#endif
+@@ -4989,0 +5012,3 @@
++#ifdef TARGET_WII
++    f32 frac = 0.0f; /* is read before it gets a value */
++#else
+@@ -4990,0 +5016 @@
++#endif
+@@ -5306,0 +5333,3 @@
++#ifdef TARGET_WII
++    f32 frac = 0.0f; /* is read before it gets a value */
++#else
+@@ -5307,0 +5337 @@
++#endif
+@@ -5852 +5882 @@
+-    microcode_generation_ammo_related(gdl, tconfig, x, y, arg4, arg5, arg6, arg7, 0xff, 0xff, 0xff, 0xff);
++    return microcode_generation_ammo_related(gdl, tconfig, x, y, arg4, arg5, arg6, arg7, 0xff, 0xff, 0xff, 0xff);
+diff --git a/src/game/indy_commands.h b/src/game/indy_commands.h
+index 87e51e1..f20fea9 100644
+--- a/src/game/indy_commands.h
++++ b/src/game/indy_commands.h
+@@ -24 +24 @@
+-    INDY_FAULTACKHOST=16
++    INDY_FAULTACKHOST=16, WII_SIGNED(INDYCMDTYPE__SIGNED)
+diff --git a/src/game/initexplosioncasing.c b/src/game/initexplosioncasing.c
+index b2ab5a8..0196aa3 100644
+--- a/src/game/initexplosioncasing.c
++++ b/src/game/initexplosioncasing.c
+@@ -7 +7 @@
+-    #define osSyncPrintf()
++    #define osSyncPrintf(...)
+diff --git a/src/game/initpathtablelinks.c b/src/game/initpathtablelinks.c
+index 9f9f497..3d08409 100644
+--- a/src/game/initpathtablelinks.c
++++ b/src/game/initpathtablelinks.c
+@@ -136,0 +137,4 @@
++#ifdef TARGET_WII /* the code below keeps using place -3 (solution: goldeneye-pc-port) */
++            waygroup *validationGroupCursors_buffer[4];
++            waygroup **validationGroupCursors = validationGroupCursors_buffer + 3;
++#else
+@@ -137,0 +142 @@
++#endif
+diff --git a/src/game/initweaponanigroups.c b/src/game/initweaponanigroups.c
+index 72e3e1b..34cfb7e 100644
+--- a/src/game/initweaponanigroups.c
++++ b/src/game/initweaponanigroups.c
+@@ -5,0 +6,3 @@
++#ifdef TARGET_WII
++extern void *get_ptr_allocated_block_for_vertices(int);
++#else
+@@ -6,0 +10 @@
++#endif
+@@ -9 +13 @@
+-    set_vtxallocator(&get_ptr_allocated_block_for_vertices);
++    set_vtxallocator((void *)&get_ptr_allocated_block_for_vertices);
+diff --git a/src/game/lv.c b/src/game/lv.c
+index 48ef126..d155167 100644
+--- a/src/game/lv.c
++++ b/src/game/lv.c
+@@ -319,0 +320,7 @@
++#ifdef TARGET_WII
++    {
++        extern void wii_level_loaded(void); /* rcp.c: forget old textures */
++
++        wii_level_loaded();
++    }
++#endif
+@@ -410,0 +418,3 @@
++#ifdef TARGET_WII
++        init_watch_at_start_of_stage(0); /* the argument is not used */
++#else
+@@ -411,0 +422 @@
++#endif
+diff --git a/src/game/model.c b/src/game/model.c
+index 955b6a1..677e7a8 100644
+--- a/src/game/model.c
++++ b/src/game/model.c
+@@ -2945,0 +2946,15 @@
++#ifdef TARGET_WII
++            /* A broken frame number (NaN too) makes the loop below run billions of times.
++             * See D156 and D311 of goldeneye-pc-port. */
++            if (!(frameb > -1.0e6f && frameb < 1.0e6f))
++            {
++                osSyncPrintf("animation: broken end frame\n");
++                frameb = (framea > -1.0e6f && framea < 1.0e6f) ? framea : 0.0f;
++            }
++            if (!(framea > -1.0e6f && framea < 1.0e6f))
++            {
++                osSyncPrintf("animation: broken start frame\n");
++                framea = frameb;
++            }
++#endif
++
+diff --git a/src/game/mp_music.c b/src/game/mp_music.c
+index 7ff5118..2500076 100644
+--- a/src/game/mp_music.c
++++ b/src/game/mp_music.c
+@@ -38 +38 @@
+-    get_mTrack2Vol();
++    return get_mTrack2Vol();
+diff --git a/src/game/mpmenu.c b/src/game/mpmenu.c
+index 1e60719..2ecf319 100644
+--- a/src/game/mpmenu.c
++++ b/src/game/mpmenu.c
+@@ -1063,0 +1064,3 @@
++#ifdef TARGET_WII
++    char rankbuffer[64]; /* holds "Rank: 1st"; that does not fit in 4 */
++#else
+@@ -1064,0 +1068 @@
++#endif
+diff --git a/src/game/mpmenu.h b/src/game/mpmenu.h
+index d797d1f..2687548 100644
+--- a/src/game/mpmenu.h
++++ b/src/game/mpmenu.h
+@@ -11 +11 @@
+-    BLUE_HIGHLIGHT
++    BLUE_HIGHLIGHT, WII_SIGNED(TEXTCOLORS__SIGNED)
+diff --git a/src/game/ob.c b/src/game/ob.c
+index 11caf31..186a0f0 100644
+--- a/src/game/ob.c
++++ b/src/game/ob.c
+@@ -151,0 +152,3 @@
++#ifdef TARGET_WII
++    romCopy(target, &fileentry->hw_address[offset], len);
++#else
+@@ -152,0 +156 @@
++#endif
+@@ -204,0 +209,3 @@
++#ifdef TARGET_WII
++    romCopy(target, &fileentry->hw_address[offset], len);
++#else
+@@ -205,0 +213 @@
++#endif
+diff --git a/src/game/ob.h b/src/game/ob.h
+index 5098918..ceb58f5 100644
+--- a/src/game/ob.h
++++ b/src/game/ob.h
+@@ -27 +27 @@
+-    FILELOADMETHOD_UNK2
++    FILELOADMETHOD_UNK2, WII_SIGNED(FILELOADMETHOD__SIGNED)
+@@ -51 +51 @@
+-s32 fileGetIndex(char *resname);
++s32 fileGetIndex(u8 *resname);
+diff --git a/src/game/objecthandler.c b/src/game/objecthandler.c
+index ef7a5bd..c2b453e 100644
+--- a/src/game/objecthandler.c
++++ b/src/game/objecthandler.c
+@@ -7,0 +8,5 @@
++#ifdef TARGET_WII /* a list of 600; the original cuts it up into separate variables */
++ModelHitEntry g_ModelHitEntries[598];
++ModelHitEntry g_ModelHitEntriesPenultimate[2];
++_Static_assert(sizeof(g_ModelHitEntries) + sizeof(g_ModelHitEntriesPenultimate) == 600 * 0x14, "ModelHitEntry");
++#else
+@@ -52,0 +58 @@
++#endif
+diff --git a/src/game/options.c b/src/game/options.c
+index a38897e..f54ca81 100644
+--- a/src/game/options.c
++++ b/src/game/options.c
+@@ -189,0 +190,4 @@
++#ifdef TARGET_WII /* are in gunfire.c, with its own description of the same block */
++extern Gfx *watchRenderController(Gfx *gdl, Mtxf *basemtx, s32 envcolour, bool animatebuttons, WatchContButtonPositions *buttonpositions, s8 *contpadnum);
++extern Gfx *watchRenderControllerOpaque(Gfx *gdl, Mtxf *basemtx, bool animatebuttons, WatchContButtonPositions *buttonpositions, s8 *contpadnum);
++#endif
+diff --git a/src/game/options.h b/src/game/options.h
+index cbae473..978da53 100644
+--- a/src/game/options.h
++++ b/src/game/options.h
+@@ -80 +80 @@
+-    WATCH_INDEX_MISSION_BRIEFING
++    WATCH_INDEX_MISSION_BRIEFING, WII_SIGNED(WATCH_INDEX__SIGNED)
+@@ -85 +85 @@
+-    CONTROLLER_OPTIONS_INDEX_INPUTS
++    CONTROLLER_OPTIONS_INDEX_INPUTS, WII_SIGNED(WATCH_CONTROLLER_OPTIONS_INDEX__SIGNED)
+@@ -98 +98 @@
+-    GAME_OPTIONS_INDEX_RATIO
++    GAME_OPTIONS_INDEX_RATIO, WII_SIGNED(WATCH_GAME_OPTIONS_INDEX__SIGNED)
+@@ -106 +106 @@
+-    BRIEF_INDEX_OBJECTIVES
++    BRIEF_INDEX_OBJECTIVES, WII_SIGNED(WATCH_BRIEF_INDEX__SIGNED)
+diff --git a/src/game/prop.c b/src/game/prop.c
+index 8c877b2..98ccc50 100644
+--- a/src/game/prop.c
++++ b/src/game/prop.c
+@@ -645 +645 @@
+-    if (arg1->pad >= 0)
++    if (arg1->lookpad >= 0)
+@@ -649 +649 @@
+-        if (isNotBoundPad(arg1->pad))
++        if (isNotBoundPad(arg1->lookpad))
+@@ -651 +651 @@
+-            sp50 = &g_CurrentSetup.pads[arg1->pad];
++            sp50 = &g_CurrentSetup.pads[arg1->lookpad];
+@@ -655 +655 @@
+-            sp50 = (struct PadRecord *)&g_CurrentSetup.boundpads[getBoundPadNum(arg1->pad)];
++            sp50 = (struct PadRecord *)&g_CurrentSetup.boundpads[getBoundPadNum(arg1->lookpad)];
+diff --git a/src/game/propobj.c b/src/game/propobj.c
+index 0ae7a3f..3035166 100644
+--- a/src/game/propobj.c
++++ b/src/game/propobj.c
+@@ -1915,0 +1916,3 @@
++#ifdef TARGET_WII
++    partialpos.y = prop->pos.y; /* was left unset if the object was already in its place */
++#endif
+@@ -4225,0 +4229,3 @@
++#ifdef TARGET_WII
++	struct WeaponObjRecord *weaponObj = NULL;
++#else
+@@ -4226,0 +4233 @@
++#endif
+@@ -10270,0 +10278,3 @@
++#ifdef TARGET_WII
++    finalstring[0] = 0; /* with 3 or 4 players the text would otherwise start with random characters */
++#endif
+diff --git a/src/game/sky.c b/src/game/sky.c
+index 4e29949..a82f62b 100644
+--- a/src/game/sky.c
++++ b/src/game/sky.c
+@@ -13,0 +14,7 @@
++/* The sky stops a quarter pixel before the edge. Invisible on the N64, a white line on the Wii. */
++#ifdef TARGET_WII
++#define SKY_EDGE 0.0f
++#else
++#define SKY_EDGE 1.0f
++#endif
++
+@@ -819,2 +826,2 @@
+-            sp274[i].unk28 = skyClamp(sp274[i].unk28, getPlayer_c_screenleft() * 4.0f, (getPlayer_c_screenleft() + getPlayer_c_screenwidth()) * 4.0f - 1.0f);
+-            sp274[i].unk2c = skyClamp(sp274[i].unk2c, getPlayer_c_screentop() * 4.0f, (getPlayer_c_screentop() + getPlayer_c_screenheight()) * 4.0f - 1.0f);
++            sp274[i].unk28 = skyClamp(sp274[i].unk28, getPlayer_c_screenleft() * 4.0f, (getPlayer_c_screenleft() + getPlayer_c_screenwidth()) * 4.0f - SKY_EDGE);
++            sp274[i].unk2c = skyClamp(sp274[i].unk2c, getPlayer_c_screentop() * 4.0f, (getPlayer_c_screentop() + getPlayer_c_screenheight()) * 4.0f - SKY_EDGE);
+@@ -1300,2 +1307,2 @@
+-            sp94[i].unk28 = skyClamp(sp94[i].unk28, getPlayer_c_screenleft() * 4.0f, (getPlayer_c_screenleft() + getPlayer_c_screenwidth()) * 4.0f - 1.0f);
+-            sp94[i].unk2c = skyClamp(sp94[i].unk2c, getPlayer_c_screentop() * 4.0f, (getPlayer_c_screentop() + getPlayer_c_screenheight()) * 4.0f - 1.0f);
++            sp94[i].unk28 = skyClamp(sp94[i].unk28, getPlayer_c_screenleft() * 4.0f, (getPlayer_c_screenleft() + getPlayer_c_screenwidth()) * 4.0f - SKY_EDGE);
++            sp94[i].unk2c = skyClamp(sp94[i].unk2c, getPlayer_c_screentop() * 4.0f, (getPlayer_c_screentop() + getPlayer_c_screenheight()) * 4.0f - SKY_EDGE);
+@@ -1314 +1321 @@
+-                        sp94[1].unk28 = (getPlayer_c_screenleft() + getPlayer_c_screenwidth()) * 4.0f - 1.0f;
++                        sp94[1].unk28 = (getPlayer_c_screenleft() + getPlayer_c_screenwidth()) * 4.0f - SKY_EDGE;
+@@ -1317 +1324 @@
+-                        sp94[3].unk28 = (getPlayer_c_screenleft() + getPlayer_c_screenwidth()) * 4.0f - 1.0f;
++                        sp94[3].unk28 = (getPlayer_c_screenleft() + getPlayer_c_screenwidth()) * 4.0f - SKY_EDGE;
+@@ -1330 +1337 @@
+-                    sp94[1].unk28 = (getPlayer_c_screenleft() + getPlayer_c_screenwidth()) * 4.0f - 1.0f;
++                    sp94[1].unk28 = (getPlayer_c_screenleft() + getPlayer_c_screenwidth()) * 4.0f - SKY_EDGE;
+@@ -1333 +1340 @@
+-                    sp94[3].unk28 = (getPlayer_c_screenleft() + getPlayer_c_screenwidth()) * 4.0f - 1.0f;
++                    sp94[3].unk28 = (getPlayer_c_screenleft() + getPlayer_c_screenwidth()) * 4.0f - SKY_EDGE;
+@@ -1442,0 +1450,46 @@
++#ifdef TARGET_WII
++/*
++ * The N64 got the sky as ready-made chip commands. Here we pass on the vertices,
++ * which are already in quarter pixels. Command 0x02 does not exist on the N64.
++ */
++typedef struct { f32 x, y, w, s, t; u32 color; } WiiSkyVertex;
++
++static Gfx *skyWiiPoly(Gfx *gdl, SkyRelated38 **corners, s32 count)
++{
++    WiiSkyVertex *out = dynAllocate(count * sizeof(*out));
++    s32 i;
++
++    for (i = 0; i < count; i++)
++    {
++        SkyRelated38 *in = corners[i];
++
++        out[i].x = in->unk28 * 0.25f;
++        out[i].y = in->unk2c * 0.25f;
++        out[i].w = in->unk0c;
++        out[i].s = in->unk20 / 32.0f;
++        out[i].t = in->unk24 / 32.0f;
++        out[i].color = (u32)in->r << 24 | (u32)in->g << 16 | (u32)in->b << 8 | (u32)in->a;
++    }
++    gdl->words.w0 = 0x02000000 | count;
++    gdl->words.w1 = (u32)out;
++    return gdl + 1;
++}
++
++Gfx *skyRenderTri(Gfx *gdl, SkyRelated38 *arg1, SkyRelated38 *arg2, SkyRelated38 *arg3, f32 arg4, bool textured)
++{
++    SkyRelated38 *corners[3] = {arg1, arg2, arg3};
++
++    if (skyVerticesAreTheSame(arg1, arg2) || skyVerticesAreTheSame(arg2, arg3) || skyVerticesAreTheSame(arg3, arg1))
++    {
++        return gdl;
++    }
++    return skyWiiPoly(gdl, corners, 3);
++}
++
++Gfx *skyRenderFull(Gfx *gdl, SkyRelated38 *arg1, SkyRelated38 *arg2, SkyRelated38 *arg3, SkyRelated38 *arg4, f32 arg5)
++{
++    SkyRelated38 *corners[6] = {arg1, arg2, arg4, arg1, arg4, arg3};
++
++    return skyWiiPoly(gdl, corners, 6);
++}
++#else
+@@ -2455,0 +2509 @@
++#endif
+diff --git a/src/game/spectrum.h b/src/game/spectrum.h
+index 69c15b1..eaa558a 100644
+--- a/src/game/spectrum.h
++++ b/src/game/spectrum.h
+@@ -15 +15 @@
+-    ROM_COOKIE
++    ROM_COOKIE, WII_SIGNED(SPECTRUMROMS__SIGNED)
+diff --git a/src/game/stan.c b/src/game/stan.c
+index 498f54c..e98f691 100644
+--- a/src/game/stan.c
++++ b/src/game/stan.c
+@@ -140 +140 @@
+-s32 stanCheckLinkedSpecialTile(StandTile *tile, s32 pointIdx, s32 arg2, s32 arg3, s32 arg4, s32 *outFlags);
++s32 stanCheckLinkedSpecialTile(StandTile *tile, s32 pointIdx, f32 arg2, f32 arg3, f32 arg4, s32 *outFlags) /* f32: on the Wii those go through other registers */;
+@@ -2117,0 +2118,3 @@
++#ifdef TARGET_WII
++    StandTile *tileStack[64]; /* the check below allows 40 + 15 */
++#else
+@@ -2118,0 +2122 @@
++#endif
+@@ -2339 +2343 @@
+-s32 stanCheckLinkedSpecialTile(StandTile *tile, s32 pointIdx, s32 arg2, s32 arg3, s32 arg4, s32 *outFlags)
++s32 stanCheckLinkedSpecialTile(StandTile *tile, s32 pointIdx, f32 arg2, f32 arg3, f32 arg4, s32 *outFlags) /* f32: on the Wii those go through other registers */
+@@ -2376,0 +2381,4 @@
++#ifdef TARGET_WII
++    /* The original clears 80 bytes; here that is where the caller's floor tile is. */
++    memset(arg4, 0, sizeof(*arg4));
++#else
+@@ -2386,0 +2395 @@
++#endif
+@@ -3177,0 +3187,4 @@
++#ifdef TARGET_WII
++    /* The original forgets the argument of dynGetFreeGfx and calculates with an accidental value. */
++    if ((dynGetFreeVtx() < 0x1000) && (*D_800413D0 == 0)) {
++#else
+@@ -3178,0 +3192 @@
++#endif
+diff --git a/src/game/textrelated.h b/src/game/textrelated.h
+index db6f062..39768ec 100644
+--- a/src/game/textrelated.h
++++ b/src/game/textrelated.h
+@@ -8 +8 @@
+-    ROT_90CW
++    ROT_90CW, WII_SIGNED(TEXT_ORIENTATION__SIGNED)
+diff --git a/src/init.c b/src/init.c
+index b91eafb..3c4e0ac 100644
+--- a/src/init.c
++++ b/src/init.c
+@@ -91,0 +92 @@
++#ifndef TARGET_WII /* on the Wii source/main.c starts the game */
+@@ -173,2 +174 @@
+-
+-
++#endif
+diff --git a/src/joy.c b/src/joy.c
+index 6f3df06..2392af4 100644
+--- a/src/joy.c
++++ b/src/joy.c
+@@ -86 +86 @@
+-    RUMBLEPAKSTATE_UNKNOWN
++    RUMBLEPAKSTATE_UNKNOWN, WII_SIGNED(RUMBLEPAKSTATE__SIGNED)
+diff --git a/src/memp.h b/src/memp.h
+index 9faf503..8562d4b 100644
+--- a/src/memp.h
++++ b/src/memp.h
+@@ -39 +39 @@
+-    MEMPOOL_COUNT
++    MEMPOOL_COUNT, WII_SIGNED(MEMPOOL__SIGNED)
+@@ -45 +45 @@
+-    MEMP_ADD_ENTRY_NOT_LAST_ALLOCATION = 2
++    MEMP_ADD_ENTRY_NOT_LAST_ALLOCATION = 2, WII_SIGNED(MEMP_ADD_ENTRY_RESULT__SIGNED)
+diff --git a/src/music.c b/src/music.c
+index a1eb52d..61cb08c 100644
+--- a/src/music.c
++++ b/src/music.c
+@@ -798,0 +799,3 @@
++#ifdef TARGET_WII /* the original writes far beyond its own variable here */
++    struct huft hlist[0x2100 / sizeof(struct huft)];
++#else
+@@ -799,0 +803 @@
++#endif
+@@ -832 +836 @@
+-    decompressdata(temp_a0, thing.seqData, &hlist);
++    decompressdata(temp_a0, thing.seqData, (struct huft *)&hlist);
+@@ -987,0 +992,3 @@
++#ifdef TARGET_WII /* the original writes far beyond its own variable here */
++    struct huft hlist[0x2100 / sizeof(struct huft)];
++#else
+@@ -988,0 +996 @@
++#endif
+@@ -1021 +1029 @@
+-    decompressdata(temp_a0, thing.seqData, &hlist);
++    decompressdata(temp_a0, thing.seqData, (struct huft *)&hlist);
+@@ -1176,0 +1185,3 @@
++#ifdef TARGET_WII /* the original writes far beyond its own variable here */
++    struct huft hlist[0x2100 / sizeof(struct huft)];
++#else
+@@ -1177,0 +1189 @@
++#endif
+@@ -1210 +1222 @@
+-    decompressdata(temp_a0, thing.seqData, &hlist);
++    decompressdata(temp_a0, thing.seqData, (struct huft *)&hlist);
+diff --git a/src/rmon.c b/src/rmon.c
+index 3f14a03..43f3227 100644
+--- a/src/rmon.c
++++ b/src/rmon.c
+@@ -22 +22 @@
+-    RMON_MESG_PRINTF
++    RMON_MESG_PRINTF, WII_SIGNED(RMON_MESG_TYPE__SIGNED)
+diff --git a/src/snd.h b/src/snd.h
+index 46899b3..6fe38ed 100644
+--- a/src/snd.h
++++ b/src/snd.h
+@@ -17 +17 @@
+-    SOUND_FLAG_PITCH_SLIDE       = 1 << 5
++    SOUND_FLAG_PITCH_SLIDE       = 1 << 5, WII_SIGNED(SoundFlags__SIGNED)
+@@ -30 +30 @@
+-    SOUND_STATE_INIT
++    SOUND_STATE_INIT, WII_SIGNED(SoundState__SIGNED)
+@@ -54 +54 @@
+-    AL_SNDP_UNUSED_15_EVT  = (1 << 15)  // defined here for 16 bit completion
++    AL_SNDP_UNUSED_15_EVT  = (1 << 15), WII_SIGNED(ALSndpMsgType_e__SIGNED)  // defined here for 16 bit completion

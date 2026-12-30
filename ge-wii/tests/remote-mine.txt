@@ -1,0 +1,17 @@
+level 34
+show 20 180
+weapon 500 29
+rbutton 200 4 80
+rbutton 260 4 80
+rbutton 320 4 80
+point 400 3000 0 40
+rbutton 700 4 4
+rbutton 800 100 8
+rstick 720 60 0 -80
+rbutton 850 10 4
+rbutton 1000 90 10000
+rstick 1020 50 0 70
+rbutton 1120 4 200
+rbutton 1180 4 100
+rbutton 1240 4 100
+stop 1500

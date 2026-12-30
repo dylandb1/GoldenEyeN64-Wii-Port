@@ -1,0 +1,16 @@
+show 30 60
+show 10 240
+button 205 3 1000
+button 215 3 1000
+button 225 3 1000
+button 235 3 1000
+button 250 3 1000
+button 265 3 1000
+button 330 4 8000
+button 420 4 8000
+button 510 4 8000
+button 600 4 8000
+button 690 4 1000
+button 780 4 1000
+button 870 4 1000
+stop 1100

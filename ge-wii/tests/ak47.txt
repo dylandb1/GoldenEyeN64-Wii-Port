@@ -1,0 +1,5 @@
+level 33
+show 13 1530
+weapon 1300 8
+stick 1400 14 -50 0
+button 1560 300 2000

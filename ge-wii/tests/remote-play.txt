@@ -1,0 +1,32 @@
+level 33
+show 15 180
+rbutton 200 4 80
+rbutton 260 4 80
+rbutton 320 4 80
+point 400 3000 0 0
+rstick 700 120 0 80
+point 850 60 80 0
+point 950 60 -95 0
+point 1050 60 0 -80
+point 1130 60 0 80
+rstick 1220 60 80 0
+rstick 1300 60 -80 0
+point 1380 60 50 -50
+rbutton 1390 40 4
+rbutton 1460 90 10000
+point 1470 80 60 60
+rstick 1500 50 80 0
+rbutton 1580 60 20000
+rbutton 1680 4 1000
+rbutton 1740 4 10
+rbutton 1830 6 8
+rbutton 1920 4 80
+rstick 2010 10 80 0
+rbutton 2100 4 8
+rbutton 2160 4 4
+rbutton 2260 4 80
+point 2360 100 0 0
+rstick 2360 100 0 80
+point 2480 60 -40 40
+rbutton 2490 30 4
+stop 2700

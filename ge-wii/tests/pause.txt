@@ -1,0 +1,13 @@
+level 33
+show 20 700
+button 200 4 1000
+button 260 4 1000
+button 320 4 1000
+stick 700 120 0 70
+button 900 4 1000
+stick 1050 6 70 0
+stick 1150 6 70 0
+stick 1250 6 70 0
+button 1400 4 1000
+stick 1550 120 0 70
+stop 1800

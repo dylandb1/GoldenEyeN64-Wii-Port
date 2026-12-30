@@ -1,0 +1,17 @@
+# Never in this repository: ROMs, game files, the decompilation and the built game.
+*.z64
+*.n64
+*.v64
+*.eep
+*.dol
+*.elf
+*.bin
+*.wav
+ge007-decomp/
+dolphin/
+build/
+# Made from the decompilation, see setup.sh
+ge-wii/include/wii_protos.h
+# Screenshots show the game
+*.png
+__pycache__/

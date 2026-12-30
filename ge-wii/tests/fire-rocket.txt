@@ -1,0 +1,8 @@
+level 33
+button 200 4 1000
+button 260 4 1000
+button 320 4 1000
+weapon 740 25
+button 830 4 2000
+show 4 828
+stop 968
