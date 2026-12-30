@@ -1,6 +1,7 @@
 # GoldenEyeN64-Wii-Port
 
 GoldenEye 007 (Nintendo 64, 1997) running directly on the Wii, without an emulator. An unofficial hobby project, made to learn from.
+Made with [Claude Code](https://claude.com/claude-code).
 
 > **There is no game in here.** No ROM, no pictures, sounds or levels, no decompilation and no ready-made program.
 > You need a ROM of a cartridge you own yourself.
