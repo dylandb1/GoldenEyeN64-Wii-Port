@@ -1,0 +1,16 @@
+level 33
+coop 0
+do 200 safe 0 1
+do 200 safe 1 1
+do 201 place 0 40
+do 201 place 1 41
+button 300 4 1000
+stick 420 6 70 0
+stick 460 6 70 0
+stick 500 6 70 0
+stick 540 6 70 0
+stick 580 6 70 0
+button 640 4 1000
+2stick 300 450 15 70
+show 1 290
+stop 800

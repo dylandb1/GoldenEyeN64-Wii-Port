@@ -1,0 +1,18 @@
+level 34
+coop 0
+do 200 safe 0 1
+do 200 safe 1 1
+do 250 items 0
+do 260 items 1
+button 300 4 1000
+2button 300 4 1000
+stick 420 6 70 0
+2stick 420 6 70 0
+stick 500 6 0 -70
+2stick 500 6 0 -70
+show 20 400
+button 560 4 8000
+2button 560 4 8000
+button 620 4 1000
+2button 620 4 1000
+stop 900

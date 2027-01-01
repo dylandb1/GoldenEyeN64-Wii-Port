@@ -520,8 +520,12 @@ void rdp_bind_tile(int number, int map, int tlut, bool smooth, int smaller, RdpT
             break;
     }
     if (!entry->width) {
-        uint32_t size = GX_GetTexBufferSize(width, height, gx_format, levels > 0, levels);
+        uint32_t size = 0;
         uint8_t *out;
+
+        /* Not in one call: for smaller sizes GX leaves out the last one, and the next texture would then end up there. */
+        for (int i = 0; i <= levels; i++)
+            size += GX_GetTexBufferSize(half_size(width, i), half_size(height, i), gx_format, GX_FALSE, 0);
 
         if (arena_used + size > ARENA_SIZE || cache_count > CACHE_SIZE * 3 / 4) {
             video_finish(); /* GX may still be reading the old textures */

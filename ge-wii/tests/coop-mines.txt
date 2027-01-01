@@ -1,0 +1,15 @@
+level 34
+coop 0
+do 200 safe 1 1
+do 260 weapon 0 29
+button 400 6 2000
+button 470 6 2000
+do 600 mines
+do 610 hurt 0 200
+do 800 inventory 1
+do 810 weapon 1 30
+do 900 mines
+2button 920 6 2000
+do 1040 mines
+show 20 380
+stop 1080

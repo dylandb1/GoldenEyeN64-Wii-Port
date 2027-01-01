@@ -1,0 +1,22 @@
+level 34
+coop 0
+do 200 safe 1 1
+do 250 items 1
+do 200 safe 0 1
+do 640 tag 1 38
+2button 700 4 1000
+2stick 820 6 70 0
+2stick 900 6 0 -70
+2stick 925 6 0 -70
+2stick 950 6 0 -70
+2stick 975 6 0 -70
+2stick 1000 6 0 -70
+2stick 1025 6 0 -70
+2button 1080 4 8000
+2button 1120 4 1000
+do 1280 doors
+do 1290 inventory 1
+2button 1300 6 2000
+do 1700 doors
+show 30 680
+stop 1740

@@ -6,11 +6,17 @@
 #include <stdint.h>
 
 #define EEPROM_SIZE 512
+#ifdef COOP
+#define SAVE_SIZE (2 * EEPROM_SIZE) /* first the progress of two players, then that of one player */
+extern int eeprom_part;             /* 0 or 1: which of the two the game sees now */
+#else
+#define SAVE_SIZE EEPROM_SIZE
+#endif
 #define RECENT_LINES  9
 #define RECENT_LENGTH 78
 
 /* pi.c: the cartridge's save memory; changes counts every time the game writes. */
-extern uint8_t eeprom[EEPROM_SIZE];
+extern uint8_t eeprom[SAVE_SIZE];
 extern volatile uint32_t eeprom_changes;
 
 void storage_init(const char *device);

@@ -1,0 +1,9 @@
+level 34
+coop 0
+do 200 safe 1 1
+do 250 items 0
+do 260 weapon 0 29
+do 300 hurt 0 200
+do 700 inventory 1
+show 20 280
+stop 900

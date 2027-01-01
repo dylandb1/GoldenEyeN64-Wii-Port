@@ -40,6 +40,11 @@ void coop_order_players(PLAYER_ID *order);
 int coop_first_living(void); /* -1: nobody */
 bool coop_partner_lives(void);
 void coop_player_is_out(void);
+void coop_leave_items(void);
+void coop_use_item(void);
+void coop_hand_over_key(void);
+u32 coop_mines_left_behind(void);
+void coop_find_used_object(void);
 bool coop_is_shown_player(PropRecord *prop);
 bool coop_spares(s32 shooter); /* no harm done by your partner */
 extern bool coop_moves_player; /* the players walk through each other */
@@ -125,6 +130,13 @@ bool coop_back_in_boat(ChrRecord *script, s32 pad);
 void coop_jump_begins(void);
 bool coop_player_jumps(void);
 bool coop_player_below(ChrRecord *script, f32 y);
+
+/* the save */
+void coop_choose_save(void);
+void coop_other_save(void);
+void coop_copy_folder(int from);
+void coop_folders_changed(void);
+void coop_folder_progress(int folder, LEVEL_SOLO_SEQUENCE *level, DIFFICULTY *difficulty);
 
 /* texts and the watch */
 extern bool coop_message_to_both;

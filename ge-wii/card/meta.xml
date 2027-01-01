@@ -2,8 +2,8 @@
 <app version="1">
   <name>GoldenEye 007</name>
   <coder>n64decomp/007, goldeneye-pc-port and GoldenEyeN64-Wii-Port</coder>
-  <version>preview 9</version>
-  <release_date>20261230</release_date>
+  <version>preview 11</version>
+  <release_date>20270101</release_date>
   <short_description>Fan port for the Wii, needs your own ROM</short_description>
   <long_description>Runs on the Wii itself, without an emulator. Your own ROM (American version) goes on the card as goldeneye/baserom.u.z64.
 

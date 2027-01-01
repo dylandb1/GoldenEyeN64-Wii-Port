@@ -78,6 +78,11 @@ The N64 mostly ran two or more ticks per picture, the Wii one. An animation that
 because one tick is less than a whole frame: guards could freeze while aiming and the film after the Depot never ended. Solved in `modelTickAnim`;
 the test is `depot-film` (co-op build, one player).
 
+## Fog and things beside the camera
+
+`fogGetPropDistColor` divides by the distance in front of the camera. An object whose middle is exactly beside the camera has distance -0, which came out as
+"completely in the fog": the object vanished for one picture, for example the crate you stand on. The N64 code has the same division. Distance 0 now counts as behind the camera.
+
 ## Co-op
 
 The code is in `ge-wii/coop`; the places in the game that call it are marked with `#ifdef COOP`, `COOP_ON`, `RULES_PLAYER_COUNT()` or
@@ -93,6 +98,15 @@ compare the checksum of `ge-wii.dol` before and after a change.
   first; `choose_place` has the exceptions per mission. `films` in a test turns the films on, `do <frame> ending` starts the closing film. Statue needs `ending 0 1056`; for Cradle use the test `coop-cradle-film`.
 - The watch: its pages keep their state in globals, so `coop_take_watch` swaps those per player. The pages are drawn for a full screen;
   `fast3d_gx.c` shrinks them into one half, between two `gDPNoOpTag` commands.
+- The game sets the depth test and the alpha test once per picture. The watch leaves both changed, so `lvlRender` sets them again for the second view.
+- The names of picked-up mission items (`textoverrides`) are kept for both players. Gadgets look for what is in view after the view has been set up (`coop_find_used_object`).
+- A player who dies gives mission items and mines to the other (`coop_leave_items`), and keeps none of them: an objective such as "leave it behind" looks
+  at the dead one too. An item is an object, a weapon and sometimes one round of ammunition; all three move. The other can set off remote mines
+  that the dead one had already placed (`coop_mines_left_behind`, test `coop-mines`).
+- The GoldenEye key: whether it was copied is kept per player. The objective asked the player whose turn it was, so it jumped between completed and
+  incomplete with every picture. Now one copy counts for both, and the one with the analyser gets the key from the other (`coop_hand_over_key`, tests `coop-key1` to `5`).
+- `coop.eep` has two parts of 512 bytes: the progress of two players, then that of one (`use_save`). A file of 512 bytes, from co-op preview 3 or older, is the first part.
+  The folders in the menu show the best of the two; copying and erasing a folder does both.
 - `coop_meets` in `coop.c` lists who appears in which mission; those characters cannot be picked there.
 - The game has one model per weapon, with the hand and sleeve of Bond in it. `coop_hand.c` changes it right after loading: a slimmer and fairer
   hand for a woman, a dark one for a dark character, and a sleeve in the colour of the clothes. A new character needs a line in `looks`.
@@ -128,6 +142,7 @@ Picture:
   the buffer also starts half a screen earlier (`depth_clear_row`).
 - D229: with a palette on, a 16 bit texel is a palette number too (the high byte). Without that the sea at Frigate was green.
 - Palettes are often behind the texture: `G_LOADTLUT` uses uls/ult as the starting point.
+- `GX_GetTexBufferSize` leaves out the last mipmap size; add up the sizes yourself, or the next texture overwrites it (pink stripes).
 - Rectangles with a fractional edge must be rounded up, otherwise lines appear.
 - `sky.c`: the sky stopped a quarter pixel before the edge (`SKY_EDGE`), which gave a white line on the right.
 

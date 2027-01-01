@@ -31,6 +31,10 @@ f32 atan2f(f32 x, f32 z);
 bool alarmIsActive(void);
 int bondinvHasInvItem(ITEM_IDS item);
 void fileCheckSaveStageDifficultyTime(save_data *save, LEVEL_SOLO_SEQUENCE level, DIFFICULTY difficulty, s32 time);
+void fileWriteSave(save_data *save);
+void fileSetSaveFoldernum(save_data *save, u32 folder);
+void fileOverwriteSaveSlotWithNewSave(save_data *old, save_data *save);
+void fileSetSelectedBondTofolder(s32 folder, s32 bond);
 
 int coop_on;
 static void start_mission(void);
@@ -123,6 +127,95 @@ int coop_just_started(void)
     return COOP_ON && *left > 0 && (*left)-- > 0;
 }
 
+/*
+ * The progress of one player and that of two are kept apart: the save memory has two parts (source/pi.c). The game
+ * sees one of them at a time. The folders on the screen before the choice show the best of the two.
+ */
+extern int eeprom_part; /* source/pi.c */
+extern u8 eeprom[2 * 512];
+static bool folders_known;
+static struct { LEVEL_SOLO_SEQUENCE level; DIFFICULTY difficulty; } best[MAX_FOLDER_COUNT];
+
+static void use_save(int part)
+{
+    static const u32 nothing[8];
+    u32 start[8];
+
+    if (part == eeprom_part)
+        return;
+    eeprom_part = part;
+    joyGamePakLongRead(0, (u8 *)start, sizeof(start));
+    if (memcmp(start, nothing, sizeof(start)) == 0) /* never used: the same settings, but no missions yet */
+        for (int i = SAVESLOT1; i < SAVESLOTRAMROM; i++) {
+            memset(saves[i].times, 0, sizeof(saves[i].times));
+            saves[i].unlocked_cheats_1 = saves[i].unlocked_cheats_2 = saves[i].unlocked_cheats_3 = 0;
+            fileWriteSave(&saves[i]);
+        }
+    fileValidateSaves(); /* reads this part, and repairs what is wrong */
+    folders_known = FALSE;
+}
+
+void coop_other_save(void) { use_save(!eeprom_part); }
+void coop_choose_save(void) { use_save(coop_on ? 0 : 1); }
+void coop_folders_changed(void) { folders_known = FALSE; }
+
+/* The best that has been completed in a folder, by one player or by two. */
+void coop_folder_progress(int folder, LEVEL_SOLO_SEQUENCE *level, DIFFICULTY *difficulty)
+{
+    if (!folders_known) {
+        for (int i = 0; i < 2 * MAX_FOLDER_COUNT; i++) {
+            int f = i % MAX_FOLDER_COUNT;
+            LEVEL_SOLO_SEQUENCE l;
+            DIFFICULTY d;
+
+            fileGetHighestStageDifficultyCompletedForFolder(f, &l, &d);
+            if (i < MAX_FOLDER_COUNT || d > best[f].difficulty || (d == best[f].difficulty && l > best[f].level)) {
+                best[f].level = l;
+                best[f].difficulty = d;
+            }
+            if (f == MAX_FOLDER_COUNT - 1)
+                coop_other_save(); /* the second time: back to where we were */
+        }
+        folders_known = TRUE;
+    }
+    *level = best[folder].level;
+    *difficulty = best[folder].difficulty;
+}
+
+static bool folder_is_empty(int folder)
+{
+    LEVEL_SOLO_SEQUENCE level;
+    DIFFICULTY difficulty;
+
+    coop_folder_progress(folder, &level, &difficulty);
+    return level < SP_LEVEL_DAM;
+}
+
+/* Copies both parts of a folder to the first folder that is free in both. */
+void coop_copy_folder(int from)
+{
+    int to = FOLDER1;
+
+    if (folder_is_empty(from))
+        return;
+    while (to < MAX_FOLDER_COUNT && !folder_is_empty(to))
+        to++;
+    if (to >= MAX_FOLDER_COUNT)
+        return;
+    for (int i = 0; i < 2; i++) {
+        save_data *old = fileGetSaveForFoldernum(from);
+
+        if (old) {
+            save_data copy = *old;
+
+            fileSetSaveFoldernum(&copy, to);
+            fileOverwriteSaveSlotWithNewSave(fileGetSaveForFoldernum(to), &copy);
+        }
+        coop_other_save(); /* the second time: back to where we were */
+    }
+    fileSetSelectedBondTofolder(to, fileGetBondForFolder(from));
+}
+
 /* Both players use the style of the save file. Styles with two controllers per player do not fit. */
 s32 coop_control_style(void)
 {
@@ -181,6 +274,80 @@ static int only_view = -1; /* the player it is for; stays the same during a pict
 
 int coop_view_count(void) { return only_view >= 0 ? 1 : COOP_PLAYERS; }
 
+/* Whoever dies leaves the things for the mission to the other: keys, gadgets, mines and explosives. */
+extern void objDetach(PropRecord *prop);
+extern void bondinvRemoveItem(InvItem *item);
+
+/* The object becomes one of the current player, as if picked up. */
+static void take_object(PropRecord *prop)
+{
+    if (prop->parent == g_playerPointers[!get_cur_playernum()]->prop) {
+        objDetach(prop);
+        chrpropReparent(prop, getCurrentPlayerProp());
+    }
+    bondinvAddPropToInv(prop);
+}
+
+static void take_ammo(struct player *from, struct player *to, ITEM_IDS weapon)
+{
+    s32 ammo = get_ammo_type_for_weapon(weapon);
+
+    if (!ammo)
+        return;
+    to->ammoheldarr[ammo] += from->ammoheldarr[ammo];
+    from->ammoheldarr[ammo] = 0;
+    for (int hand = 0; hand < 2; hand++)
+        if (from->hands[hand].weaponnum == weapon) {
+            to->ammoheldarr[ammo] += from->hands[hand].weapon_ammo_in_magazine;
+            from->hands[hand].weapon_ammo_in_magazine = 0;
+        }
+}
+
+void coop_leave_items(void)
+{
+    struct player *from = g_CurrentPlayer, *to = g_playerPointers[!get_cur_playernum()];
+    InvItem *first = from->ptr_inventory_first_in_cycle, *item = first;
+    int me = get_cur_playernum();
+
+    if (!item)
+        return;
+    set_cur_player(!me);
+    coop_asking = TRUE; /* what this player has, not what the two have together */
+    do {
+        const char *text = NULL;
+
+        if (item->type == INV_ITEM_PROP) {
+            PropRecord *prop = item->type_inv_item.type_prop.prop;
+
+            if (!bondinvHasPropInInv(prop)) {
+                take_object(prop);
+                text = (const char *)bondinvGetActivatedTextObject(prop->obj);
+            }
+        } else if (item->type == INV_ITEM_WEAPON) {
+            ITEM_IDS weapon = item->type_inv_item.type_weap.weapon;
+            bool mine = weapon >= ITEM_TIMEDMINE && weapon <= ITEM_TRIGGER;
+
+            if (mine || weapon >= ITEM_BOMBCASE) {
+                if (!bondinvHasInvItem(weapon)) {
+                    bondinvAddInvItem(weapon);
+                    text = (const char *)bondinvGetActivatedTextWeapon(weapon);
+                }
+                take_ammo(from, to, weapon);
+            }
+        }
+        if (text)
+            hudmsgBottomShow((char *)text);
+        item = item->next;
+    } while (item && item != first);
+    coop_asking = FALSE;
+    set_cur_player(me);
+
+    /* gone here, or "leave it behind" can never be done: that asks whether one of the two still has it */
+    for (int i = 0; i < from->equipmaxitems; i++)
+        if (from->p_itemcur[i].type == INV_ITEM_PROP)
+            bondinvRemoveItem(&from->p_itemcur[i]);
+}
+
 void coop_player_is_out(void)
 {
     out[get_cur_playernum()] = TRUE;
@@ -221,6 +388,64 @@ bool coop_holds_item(ITEM_IDS item)
                          g_playerPointers[i]->hands[GUNLEFT].weaponnum == item))
             return TRUE;
     return FALSE;
+}
+
+/*
+ * A gadget such as the door decoder works on the nearest thing in view. The game looks for that before it draws, and
+ * then the list of what is in view can still be that of the other player.
+ */
+static bool uses_item[COOP_PLAYERS];
+
+void coop_use_item(void) { uses_item[get_cur_playernum()] = TRUE; }
+
+void coop_find_used_object(void)
+{
+    if (coop_on && uses_item[get_cur_playernum()]) {
+        PropRecord *prop = propFindForInteract();
+
+        if (prop)
+            prop->obj->state |= PROPSTATE_ACTIVATED;
+        uses_item[get_cur_playernum()] = FALSE;
+    }
+}
+
+/* The player with the analyzer takes the GoldenEye key from the other one, to copy it and then leave it behind. */
+void coop_hand_over_key(void)
+{
+    WeaponObjRecord *key = NULL;
+    int me = get_cur_playernum();
+
+    if (!coop_on)
+        return;
+    coop_asking = TRUE;
+    if (!bondinvHasGEKey()) {
+        set_cur_player(!me);
+        key = bondinvRemovePropWeaponByID(ITEM_GOLDENEYEKEY);
+        bondinvRemoveItemByID(ITEM_GOLDENEYEKEY); /* it is there twice: as an object and as something to throw */
+        set_cur_player(me);
+        if (key) {
+            take_object(key->prop);
+            bondinvAddInvItem(ITEM_GOLDENEYEKEY);
+            take_ammo(g_playerPointers[!me], g_playerPointers[me], ITEM_GOLDENEYEKEY); /* without it the key cannot be thrown */
+        }
+        if (g_playerPointers[!me]->hands[GUNRIGHT].weaponnum == ITEM_GOLDENEYEKEY) {
+            set_cur_player(!me);
+            currentPlayerEquipWeaponWrapper(GUNRIGHT, ITEM_UNARMED);
+            set_cur_player(me);
+        }
+    }
+    coop_asking = FALSE;
+}
+
+/* A detonator also sets off the remote mines of a player who has died; as bits, one for each player. */
+u32 coop_mines_left_behind(void)
+{
+    u32 owners = 0;
+
+    for (int i = 0; coop_on && i < COOP_PLAYERS; i++)
+        if (!lives(i))
+            owners |= 1 << i;
+    return owners;
 }
 
 bool coop_spares(s32 shooter)
@@ -869,6 +1094,16 @@ void coop_test(const char *what, int a, int b)
             fileCheckSaveStageDifficultyTime(save, a, difficulty, 100);
         return;
     }
+    if (strcmp(what, "saves") == 0) { /* the save memory: first the part of two players, then that of one */
+        for (int at = 0; at < (int)sizeof(eeprom); at += 32) {
+            char line[65];
+
+            for (int i = 0; i < 32; i++)
+                sprintf(line + 2 * i, "%02x", eeprom[at + i]);
+            video_log("saves %d: %s\n", at, line);
+        }
+        return;
+    }
     if (strcmp(what, "films") == 0) { /* 0: none */
         coop_films = a;
         return;
@@ -946,8 +1181,8 @@ void coop_test(const char *what, int a, int b)
                 if (code[at] == AI_TRYSpawningChrAtPad || code[at] == AI_TRYSpawningChrNextToChr)
                     video_log("script %d: body %d place\n", (int)list->ID, code[at + 1]);
         }
-    } else if (strcmp(what, "object") == 0) { /* player a in front of object b % 100 of type b / 100 */
-        ObjectRecord *obj = find_object(b / 100, b % 100);
+    } else if (strcmp(what, "object") == 0 || strcmp(what, "tag") == 0) { /* player a in front of object b % 100 of type b / 100, or of what scripts call b */
+        ObjectRecord *obj = what[0] == 't' ? objFindByTagId(b) : find_object(b / 100, b % 100);
         bool is_tank = obj && obj->type == PROPDEF_TANK;
 
         for (int i = 0; obj && i < 40; i++) { /* a tank: from any side, but not too close */
@@ -960,15 +1195,26 @@ void coop_test(const char *what, int a, int b)
                 struct CCTVRecord *camera = (struct CCTVRecord *)obj;
                 angle = camera->unkC8 + camera->unkC4 + M_PI;
             }
+            if (obj->type == PROPDEF_DOOR) { /* on one of its four sides */
+                distance = i < 4 ? 130 : 0;
+                angle = i * (M_PI / 2);
+            }
             f32 x = pos.x + sinf(angle) * distance, z = pos.z + cosf(angle) * distance;
 
-            if (distance <= 0 || stanTestLineUnobstructed(&tile, pos.x, pos.z, x, z, is_tank ? 0 : CDTYPE_OBJS | CDTYPE_DOORS, 0, 1, 0, 1)) {
+            if (distance <= 0 || stanTestLineUnobstructed(&tile, pos.x, pos.z, x, z, is_tank || obj->type == PROPDEF_DOOR ? 0 : CDTYPE_OBJS | CDTYPE_DOORS, 0, 1, 0, 1)) {
                 pos.x = x;
                 pos.z = z;
                 place(a, &pos, tile, 180 - angle * 180 / M_PI);
                 video_log("coop test: %d from the object\n", distance);
                 break;
             }
+        }
+    } else if (strcmp(what, "doors") == 0) { /* list of the doors that scripts know, and how far they are open */
+        for (int i = 0; i < 256; i++) {
+            DoorRecord *door = (DoorRecord *)objFindByTagId(i);
+
+            if (door && door->type == PROPDEF_DOOR)
+                video_log("door %d: lock %x, open %d%%\n", i, (unsigned)door->keyflags, (int)(door->openPosition * 100));
         }
     } else if (strcmp(what, "scripts") == 0) { /* list of all scripts of the level, as bytes */
         for (AIListRecord *list = g_CurrentSetup.ailists; list && list->ailist; list++) {
@@ -985,6 +1231,33 @@ void coop_test(const char *what, int a, int b)
                 at += size;
             } while (code[at - size] != AI_EndList);
         }
+    } else if (strcmp(what, "items") == 0 || strcmp(what, "inventory") == 0) { /* player a gets everything with a name of its own; a list of all it has */
+        extern u16 *bondinvGetNameByIndex(s32 index);
+
+        for (textoverride *text = what[1] == 't' ? g_playerPointers[1]->textoverrides : NULL; text; text = text->next)
+            if (text->obj && text->obj->prop && text->weapon)
+                bondinvAddPropToInv(text->obj->prop);
+        for (int i = 0; i < bondinvCountTotalItemsInInv(); i++)
+            video_log("item %d of player %d: %d %s", i, a + 1, (int)bondinvGetTextbyInvIndex(i), (char *)bondinvGetNameByIndex(i));
+    } else if (strcmp(what, "key") == 0) { /* player a has the GoldenEye key */
+        for (PropRecord *prop = chrpropGetActiveTail(); prop; prop = prop->prev)
+            if (prop->type == PROP_TYPE_WEAPON && ((WeaponObjRecord *)prop->obj)->weaponnum == ITEM_GOLDENEYEKEY) {
+                extern TICKOP propPickupByPlayer(PropRecord *prop, bool showstring);
+                propExecuteTickOperation(prop, propPickupByPlayer(prop, TRUE));
+                video_log("coop test: the key\n");
+                break;
+            }
+    } else if (strcmp(what, "objectives") == 0) { /* how far each one is, as each player sees it */
+        for (int i = 0; i < objectiveGetCount(); i++)
+            video_log("objective %d: %d for player %d\n", i, get_status_of_objective(i), a + 1);
+        for (int i = 0; b && i < objectiveGetCount(); i++)
+            for (s32 *part = (s32 *)objective_ptrs[i]; (part[0] & 0xff) != PROPDEF_OBJECTIVE_END; part += sizepropdef((PropDefHeaderRecord *)part))
+                video_log("objective %d: type %d, %d %d %d\n", i, (int)part[0] & 0xff, (int)part[1], (int)part[2], (int)part[3]);
+    } else if (strcmp(what, "mines") == 0) { /* all things that were thrown */
+        for (PropRecord *prop = chrpropGetActiveTail(); prop; prop = prop->prev)
+            if (prop->type == PROP_TYPE_WEAPON && ((WeaponObjRecord *)prop->obj)->weaponnum >= ITEM_TIMEDMINE)
+                video_log("thrown: %d, timer %d, owner %d\n", ((WeaponObjRecord *)prop->obj)->weaponnum, ((WeaponObjRecord *)prop->obj)->timer,
+                          (int)((prop->obj->runtime_bitflags & RUNTIMEBITFLAG_OWNER) >> RUNTIMEBITSHIFT_OWNER) + 1);
     } else if (strcmp(what, "weak") == 0) { /* the next hit kills any guard */
         for (int i = 0; i < g_NumChrSlots; i++)
             if (g_ChrSlots[i].model && g_ChrSlots[i].prop)

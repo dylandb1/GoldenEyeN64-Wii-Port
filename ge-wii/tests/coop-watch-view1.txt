@@ -1,0 +1,8 @@
+level 34
+coop 0
+do 200 safe 0 1
+do 200 safe 1 1
+2button 300 4 1000
+show 1 290
+2button 460 4 1000
+stop 600

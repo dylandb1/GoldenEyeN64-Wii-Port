@@ -1,0 +1,26 @@
+show 40 560
+button 205 3 1000
+button 215 3 1000
+button 225 3 1000
+button 235 3 1000
+button 250 3 1000
+button 265 3 1000
+button 330 4 8000
+button 420 4 8000
+button 510 4 8000
+stick 560 4 0 -70
+do 540 saves
+button 600 4 8000
+button 700 4 8000
+button 790 4 1000
+button 900 4 8000
+2button 900 4 8000
+button 1000 4 1000
+do 1400 done
+do 1460 place 1 330
+button 2250 4 1000
+button 2350 4 1000
+button 2450 4 1000
+button 2550 4 1000
+do 2700 saves
+stop 2760

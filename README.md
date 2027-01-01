@@ -131,7 +131,7 @@ Plugging in is enough; there is nothing to set up.
 
 An extra of our own: all twenty missions for two players, on a split screen, on Agent, Secret Agent and 00 Agent. It is a second game
 next to the normal one, with its own icon and its own save, so the normal game stays as it was. You start at Dam and unlock the rest.
-This is a preview: tested in Dolphin on all missions, on a real Wii only on Dam and Facility so far.
+This is a preview: tested in Dolphin on all missions, on a real Wii on the first six so far, Dam to Silo.
 
 To add it, do this after step 3 and then continue with step 4:
 
@@ -153,6 +153,7 @@ are dead. You cannot hurt each other. Start (HOME on the Wii Remote) opens your 
   Whoever you will meet in the mission itself cannot be picked there.
 - Your sleeve has the colour of your character's clothes, and the hand goes with the character.
 - When a player dies, the other gets that player's weapons, ammunition and items.
+- This game also has the missions for one player. Your progress alone and your progress together are kept apart.
 - Only one player fits in a tank; the other can take it over once it is empty.
 - The films at the start and the end of a mission show both characters.
 - Each player has a watch, in their own half of the screen. While you read it nothing can hurt you, and the other plays on; the game

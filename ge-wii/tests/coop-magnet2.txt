@@ -1,0 +1,11 @@
+level 27
+coop 0
+do 200 safe 0 1
+do 200 safe 1 1
+do 290 place 1 16
+do 300 weapon 1 60
+do 410 inventory 1
+2button 420 6 2000
+show 20 400
+do 640 inventory 1
+stop 660

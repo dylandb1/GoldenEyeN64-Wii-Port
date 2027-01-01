@@ -76,13 +76,13 @@ void storage_init(const char *found_device)
         file = fopen(path(names[i]), "rb");
         if (!file)
             continue;
-        if (fread(eeprom, 1, EEPROM_SIZE, file) == EEPROM_SIZE) {
+        if (fread(eeprom, 1, SAVE_SIZE, file) >= EEPROM_SIZE) { /* half: a co-op save from before one player had their own */
             SYS_Report("save read from %s\n", names[i]);
             fclose(file);
             return;
         }
         fclose(file);
-        memset(eeprom, 0, EEPROM_SIZE);
+        memset(eeprom, 0, SAVE_SIZE);
     }
     SYS_Report("no save yet\n");
 }
@@ -90,7 +90,7 @@ void storage_init(const char *found_device)
 /* First a new file, only then remove the old one: if the power fails there is always a good one. */
 static bool write_save(void)
 {
-    uint8_t copy[EEPROM_SIZE];
+    uint8_t copy[SAVE_SIZE];
     char from[64], to[64];
     FILE *file;
     bool good;

@@ -11,8 +11,14 @@ int32_t osSendMesg(N64MesgQueue *queue, void *message, int32_t flag);
 
 static const uint8_t *rom;
 static uint32_t rom_size;
-uint8_t eeprom[EEPROM_SIZE]; /* storage.c keeps this on the card */
+uint8_t eeprom[SAVE_SIZE]; /* storage.c keeps this on the card */
 volatile uint32_t eeprom_changes;
+#ifdef COOP
+int eeprom_part;
+#define EEPROM (eeprom + eeprom_part * EEPROM_SIZE)
+#else
+#define EEPROM eeprom
+#endif
 
 void rom_set(const uint8_t *data, uint32_t size)
 {
@@ -53,9 +59,9 @@ int32_t osEepromLongRead(N64MesgQueue *queue, uint8_t block, uint8_t *data, int 
     uint32_t offset = block * EEPROM_BLOCK;
 
     (void)queue;
-    if (offset + size > sizeof(eeprom))
+    if (offset + size > EEPROM_SIZE)
         return -1;
-    memcpy(data, eeprom + offset, size);
+    memcpy(data, EEPROM + offset, size);
     return 0;
 }
 
@@ -64,10 +70,10 @@ int32_t osEepromLongWrite(N64MesgQueue *queue, uint8_t block, const uint8_t *dat
     uint32_t offset = block * EEPROM_BLOCK;
 
     (void)queue;
-    if (offset + size > sizeof(eeprom))
+    if (offset + size > EEPROM_SIZE)
         return -1;
-    if (memcmp(eeprom + offset, data, size) != 0) {
-        memcpy(eeprom + offset, data, size);
+    if (memcmp(EEPROM + offset, data, size) != 0) {
+        memcpy(EEPROM + offset, data, size);
         eeprom_changes++;
     }
     return 0;

@@ -430,14 +430,20 @@ index 858c35e..7051704 100644
 -        #define osSyncPrintf(x)
 +        #define osSyncPrintf(...)
 diff --git a/src/game/bgfog.c b/src/game/bgfog.c
-index 2522097..e96be77 100644
+index 2522097..6317727 100644
 --- a/src/game/bgfog.c
 +++ b/src/game/bgfog.c
 @@ -417 +417 @@
 -    num_players = getPlayerCount();
 +    num_players = RULES_PLAYER_COUNT();
+@@ -658,0 +659,3 @@
++#ifdef TARGET_WII
++    if (prop->zDepth <= 0.0f) /* exactly beside the camera: the division below gave "all fog" and the prop vanished for a picture */
++#else
+@@ -659,0 +663 @@
++#endif
 diff --git a/src/game/bondinv.c b/src/game/bondinv.c
-index e24af90..4f92056 100644
+index e24af90..9bd0993 100644
 --- a/src/game/bondinv.c
 +++ b/src/game/bondinv.c
 @@ -729,0 +730,4 @@
@@ -502,8 +508,12 @@ index e24af90..4f92056 100644
 +#else
 @@ -1353,0 +1396 @@
 +#endif
+@@ -1361,0 +1405,3 @@
++#ifdef COOP
++    EACH_PLAYER(g_CurrentPlayer->textoverrides = override); // both know the names of the items
++#endif
 diff --git a/src/game/bondview2.c b/src/game/bondview2.c
-index 677ea82..21cbf9b 100644
+index 677ea82..576d19c 100644
 --- a/src/game/bondview2.c
 +++ b/src/game/bondview2.c
 @@ -169,0 +170,7 @@
@@ -873,17 +883,18 @@ index 677ea82..21cbf9b 100644
 +#ifdef COOP
 +        coop_message_to_both = FALSE;
 +#endif
-@@ -9003 +9294,8 @@
+@@ -9003 +9294,9 @@
 -                if (getPlayerCount() == 1)
 +#ifdef COOP
 +                if (COOP_ON && coop_partner_lives())
 +                {
 +                    // The mission goes on, and so does the music.
++                    coop_leave_items();
 +                }
 +                else
 +#endif
 +                if (RULES_PLAYER_COUNT() == 1)
-@@ -9054,0 +9353,7 @@
+@@ -9054,0 +9354,7 @@
 +#ifdef COOP
 +                    if (COOP_ON)
 +                    {
@@ -891,41 +902,45 @@ index 677ea82..21cbf9b 100644
 +                    }
 +                    else
 +#endif
-@@ -9083,0 +9389,3 @@
+@@ -9083,0 +9390,3 @@
 +#ifdef COOP
 +    if (!COOP_ON || coop_is_first_view())
 +#endif
-@@ -9172,0 +9481,3 @@
+@@ -9084,0 +9394,3 @@
++#ifdef COOP
++    if (!COOP_ON || !coop_reads_watch(get_cur_playernum())) // not across the pages of the watch
++#endif
+@@ -9172,0 +9485,3 @@
 +#ifdef COOP
 +        if (!COOP_ON || !coop_partner_lives())
 +#endif
-@@ -9174,0 +9486,6 @@
+@@ -9174,0 +9490,6 @@
 +#ifdef COOP
 +        if (COOP_ON)
 +        {
 +            coop_player_dies();
 +        }
 +#endif
-@@ -9228,0 +9546,6 @@
+@@ -9228,0 +9550,6 @@
 +#ifdef COOP
 +    if (COOP_ON && (coop_spares(playerid) || coop_reads_watch(get_cur_playernum())))
 +    {
 +        return;
 +    }
 +#endif
-@@ -9252 +9575 @@
+@@ -9252 +9579 @@
 -        if (getPlayerCount() >= 2 && get_scenario() == SCENARIO_LTK)
 +        if (RULES_PLAYER_COUNT() >= 2 && get_scenario() == SCENARIO_LTK)
-@@ -9260 +9583 @@
+@@ -9260 +9587 @@
 -            (g_CurrentPlayer->damageshowtime < 0 || (getPlayerCount() >= 2 && g_CurrentPlayer->damageshowtime == 0)))
 +            (g_CurrentPlayer->damageshowtime < 0 || (RULES_PLAYER_COUNT() >= 2 && g_CurrentPlayer->damageshowtime == 0)))
-@@ -9267 +9590 @@
+@@ -9267 +9594 @@
 -                if (getPlayerCount() >= 2)
 +                if (RULES_PLAYER_COUNT() >= 2)
-@@ -9302 +9625 @@
+@@ -9302 +9629 @@
 -                        if (getPlayerCount() >= 2)
 +                        if (RULES_PLAYER_COUNT() >= 2)
-@@ -9539,0 +9863,10 @@
+@@ -9539,0 +9867,10 @@
 +#ifdef COOP
 +    if (COOP_ON)
 +    {
@@ -936,14 +951,14 @@ index 677ea82..21cbf9b 100644
 +    }
 +    else
 +#endif
-@@ -9561 +9894,5 @@
+@@ -9561 +9898,5 @@
 -    if (g_playerPointers[temp_v0]->field_AC != 0)
 +    if (g_playerPointers[temp_v0]->field_AC != 0
 +#ifdef COOP
 +        && !(COOP_ON && coop_moves_player)
 +#endif
 +    )
-@@ -9755,0 +10093,7 @@
+@@ -9755,0 +10097,7 @@
 +#ifdef COOP
 +    if (COOP_ON)
 +    {
@@ -951,7 +966,7 @@ index 677ea82..21cbf9b 100644
 +        return;
 +    }
 +#endif
-@@ -9811,0 +10156,17 @@
+@@ -9811,0 +10160,17 @@
 +#ifdef COOP
 +        if (COOP_ON)
 +        {
@@ -969,18 +984,18 @@ index 677ea82..21cbf9b 100644
 +            }
 +        }
 +#endif
-@@ -10159,0 +10521,6 @@
+@@ -10159,0 +10525,6 @@
 +#ifdef COOP
 +    if (coop_film_without_players())
 +    {
 +        goto clear_and_return;
 +    }
 +#endif
-@@ -10173,0 +10541,3 @@
+@@ -10173,0 +10545,3 @@
 +#ifdef COOP
 +            ret = coop_film() ? coop_film_tick(prop) : chrTick(prop);
 +#else
-@@ -10174,0 +10545 @@
+@@ -10174,0 +10549 @@
 +#endif
 diff --git a/src/game/bondview_r.c b/src/game/bondview_r.c
 index 48cd024..30e5ce2 100644
@@ -1431,7 +1446,7 @@ index cb8e24a..119c22d 100644
 +  }
 +#endif
 diff --git a/src/game/front.c b/src/game/front.c
-index 0ac962f..6b08fcb 100644
+index 0ac962f..dbee4ee 100644
 --- a/src/game/front.c
 +++ b/src/game/front.c
 @@ -284,0 +285,3 @@
@@ -1460,7 +1475,17 @@ index 0ac962f..6b08fcb 100644
 +#else
 @@ -1515,0 +1536 @@
 +#endif
-@@ -2323,0 +2345,12 @@
+@@ -2132,0 +2154,3 @@
++#ifdef COOP
++    coop_folders_changed();
++#endif
+@@ -2292,0 +2317,5 @@
++#ifdef COOP
++                coop_other_save(); // the progress of one player and of two are kept apart
++                fileDeleteSaveForFolder(folder_selected_for_deletion);
++                coop_other_save();
++#endif
+@@ -2323,0 +2353,12 @@
 +#ifdef TARGET_WII
 +            /* The function reads min and max from memory as a pair (found by goldeneye-pc-port). */
 +            {
@@ -1473,9 +1498,27 @@ index 0ac962f..6b08fcb 100644
 +                projectRectCornersTo2D(&folderpositions_camspace[foldernum], &xminmax, &yminmax, &folderbbox.right, &folderbbox.left);
 +            }
 +#else
-@@ -2324,0 +2358 @@
+@@ -2324,0 +2366 @@
 +#endif
-@@ -2718,0 +2753,13 @@
+@@ -2330,0 +2373,3 @@
++#ifdef COOP
++                coop_folder_progress(foldernum, &higheststage, &highestdifficulty); // of one player or of two
++#else
+@@ -2331,0 +2377 @@
++#endif
+@@ -2344,0 +2391,3 @@
++#ifdef COOP
++                        coop_copy_folder(foldernum);
++#else
+@@ -2345,0 +2395 @@
++#endif
+@@ -2575,0 +2626,3 @@
++#ifdef COOP
++            coop_folder_progress(foldernum, &higheststage, &highestdifficulty); // of one player or of two
++#else
+@@ -2576,0 +2630 @@
++#endif
+@@ -2718,0 +2773,13 @@
 +#ifdef COOP
 +/* An extra row: 1 select mission, 2 co-op, 3 multiplayer, 4 cheat options. */
 +#define MODE_ROW(n)  (0xdc + (n) * 0x18)
@@ -1489,17 +1532,17 @@ index 0ac962f..6b08fcb 100644
 +#define MODE_CHEATS  2
 +#endif
 +
-@@ -2720,0 +2768,3 @@
+@@ -2720,0 +2788,3 @@
 +#ifdef COOP
 +    coop_on = FALSE;
 +#endif
-@@ -2775 +2825 @@
+@@ -2775 +2845 @@
 -    else if ((is_cheat_menu_available) && (275.0f <= cursor_v_pos))
 +    else if ((is_cheat_menu_available) && ((MODE_ROW(MODE_CHEATS) - 9.0f) <= cursor_v_pos))
-@@ -2784 +2834 @@
+@@ -2784 +2854 @@
 -    else if ((243.0f <= cursor_v_pos) && (joyGetControllerCount() >= 2))
 +    else if (((MODE_ROW(MODE_MULTI) - 9.0f) <= cursor_v_pos) && (joyGetControllerCount() >= 2))
-@@ -2792,0 +2843,12 @@
+@@ -2792,0 +2863,12 @@
 +#ifdef COOP
 +    else if (((MODE_ROW(MODE_COOP) - 9.0f) <= cursor_v_pos) && (joyGetControllerCount() >= 2))
 +    {
@@ -1512,8 +1555,12 @@ index 0ac962f..6b08fcb 100644
 +        }
 +    }
 +#endif
-@@ -2808,0 +2871,8 @@
+@@ -2808,0 +2891,12 @@
 +#ifdef COOP
++    if (gamemode == GAMEMODE_SOLO)
++    {
++        coop_choose_save(); // one player and two each have their own progress
++    }
 +    if (COOP_ON)
 +    {
 +        frontChangeMenu(MENU_MISSION_SELECT, FALSE);
@@ -1521,19 +1568,19 @@ index 0ac962f..6b08fcb 100644
 +        return;
 +    }
 +#endif
-@@ -2889 +2959,4 @@
+@@ -2889 +2983,4 @@
 -    cursor_v_pos = mode * 0x20 + 0xe2;
 +#ifdef COOP
 +    mode = COOP_ON ? MODE_COOP : mode ? mode + 1 : mode;
 +#endif
 +    cursor_v_pos = MODE_ROW(mode) + 6;
-@@ -2931 +3004 @@
+@@ -2931 +3028 @@
 -    y = 0xFC;
 +    y = MODE_ROW(MODE_MULTI);
-@@ -2939,0 +3013,2 @@
+@@ -2939,0 +3037,2 @@
 +#ifdef COOP
 +    y = MODE_ROW(MODE_COOP);
-@@ -2940,0 +3016,13 @@
+@@ -2940,0 +3040,13 @@
 +    textstring = "CO-OP\n";
 +    textMeasure(&x2, &y2, textstring, ptrFontZurichBoldChars, ptrFontZurichBold, 0);
 +    x = 0xAA;
@@ -1547,53 +1594,53 @@ index 0ac962f..6b08fcb 100644
 +    y = MODE_ROW(MODE_MULTI);
 +#endif
 +    DL = frontPrintText(DL, &x, &y, MODE_MULTI == 1 ? "2.\n" : "3.\n", ptrFontZurichBoldChars, ptrFontZurichBold, text_color, viGetX(), viGetY(), 0, 0);
-@@ -2947 +3035 @@
+@@ -2947 +3059 @@
 -    y = 0xFC;
 +    y = MODE_ROW(MODE_MULTI);
-@@ -2950 +3038 @@
+@@ -2950 +3062 @@
 -        DL = microcode_constructor_related_to_menus(DL, 0x94, 0xFA, y2 + 0xAF, 0x10A, 0x32);
 +        DL = microcode_constructor_related_to_menus(DL, 0x94, MODE_ROW(MODE_MULTI) - 2, y2 + 0xAF, MODE_ROW(MODE_MULTI) + 0xE, 0x32);
-@@ -2957,2 +3045,2 @@
+@@ -2957,2 +3069,2 @@
 -        y = 0x11C;
 -        DL = frontPrintText(DL, &x, &y, "3.\n", ptrFontZurichBoldChars, ptrFontZurichBold, 0xFF, viGetX(), viGetY(), 0, 0);
 +        y = MODE_ROW(MODE_CHEATS);
 +        DL = frontPrintText(DL, &x, &y, MODE_CHEATS == 2 ? "3.\n" : "4.\n", ptrFontZurichBoldChars, ptrFontZurichBold, 0xFF, viGetX(), viGetY(), 0, 0);
-@@ -2964 +3052 @@
+@@ -2964 +3076 @@
 -        y = 0x11C;
 +        y = MODE_ROW(MODE_CHEATS);
-@@ -2967 +3055 @@
+@@ -2967 +3079 @@
 -            DL = microcode_constructor_related_to_menus(DL, 0x94, 0x11A, y2 + 0xAF, 0x12A, 0x32);
 +            DL = microcode_constructor_related_to_menus(DL, 0x94, MODE_ROW(MODE_CHEATS) - 2, y2 + 0xAF, MODE_ROW(MODE_CHEATS) + 0xE, 0x32);
-@@ -3350,0 +3439 @@
+@@ -3350,0 +3463 @@
 +    return DL;
-@@ -3446 +3535 @@
+@@ -3446 +3559 @@
 -        frontChangeMenu(MENU_BRIEFING, FALSE);
 +        frontChangeMenu(COOP_ON ? MENU_MP_CHAR_SELECT : MENU_BRIEFING, FALSE);
-@@ -4035,0 +4125,6 @@
+@@ -4035,0 +4149,6 @@
 +#ifdef COOP
 +  if (COOP_ON)
 +  {
 +    return coop_control_style();
 +  }
 +#endif
-@@ -4102,0 +4198,6 @@
+@@ -4102,0 +4222,6 @@
 +#ifdef COOP
 +    if (COOP_ON)
 +    {
 +        return COOP_PLAYERS;
 +    }
 +#endif
-@@ -4789 +4890 @@
+@@ -4789 +4914 @@
 -    for (i = 0; i < selected_num_players; i++)
 +    for (i = 0; i < (COOP_ON ? get_selected_num_players() : selected_num_players); i++)
-@@ -4795,0 +4897,6 @@
+@@ -4795,0 +4921,6 @@
 +#ifdef COOP
 +    if (COOP_ON && coop_meets(mp_chr_setup[character].body))
 +    {
 +        char_is_selected = TRUE;
 +    }
 +#endif
-@@ -4811,0 +4919,21 @@
+@@ -4811,0 +4943,21 @@
 +    for (i = 0; COOP_ON && i < MAX_PLAYER_COUNT; i++)
 +    {
 +        if (player_char[i] < 0)
@@ -1615,7 +1662,7 @@ index 0ac962f..6b08fcb 100644
 +    }
 +#endif
 +
-@@ -4916,0 +5045,13 @@
+@@ -4916,0 +5069,13 @@
 +#ifdef COOP
 +    for (i = 0; COOP_ON && i < numplayers; i++)
 +    {
@@ -1629,26 +1676,26 @@ index 0ac962f..6b08fcb 100644
 +    }
 +#endif
 +
-@@ -5017 +5158 @@
+@@ -5017 +5182 @@
 -        frontChangeMenu(MENU_MP_OPTIONS, 0);
 +        frontChangeMenu(COOP_ON ? MENU_BRIEFING : MENU_MP_OPTIONS, 0);
-@@ -5236,0 +5378,6 @@
+@@ -5236,0 +5402,6 @@
 +#ifdef COOP
 +        if (COOP_ON && coop_meets(mp_chr_setup[mp_char_cur_select_player[playernum]].body))
 +        {
 +            text = coop_met_name(text);
 +        }
 +#endif
-@@ -6018,0 +6166 @@
+@@ -6018,0 +6190 @@
 +  if (COOP_ON) { return SCENARIO_NORMAL; }
-@@ -6621 +6769,5 @@
+@@ -6621 +6793,5 @@
 -    if (tab_prev_selected)
 +    if (tab_prev_selected && COOP_ON)
 +    {
 +        frontChangeMenu(MENU_MP_CHAR_SELECT, FALSE);
 +    }
 +    else if (tab_prev_selected)
-@@ -7365,0 +7518 @@
+@@ -7365,0 +7542 @@
 +    return DL;
 diff --git a/src/game/gun.c b/src/game/gun.c
 index 79e69c8..a4f7f1b 100644
@@ -1727,7 +1774,7 @@ index 79e69c8..a4f7f1b 100644
 -            if (getPlayerCount() == 1)
 +            if (RULES_PLAYER_COUNT() == 1)
 diff --git a/src/game/gunfire.c b/src/game/gunfire.c
-index e9a970f..8500767 100644
+index e9a970f..4130227 100644
 --- a/src/game/gunfire.c
 +++ b/src/game/gunfire.c
 @@ -2517,0 +2518,17 @@
@@ -1758,35 +1805,51 @@ index e9a970f..8500767 100644
 +#else
 @@ -3103,0 +3125 @@
 +#endif
-@@ -4989,0 +5012,3 @@
+@@ -4153,0 +4176,7 @@
++#ifdef COOP
++            if (COOP_ON && handptr->field_88C == 0)
++            {
++                coop_use_item(); // once this player's own view is there
++            }
++            else
++#endif
+@@ -4219,0 +4249,3 @@
++#ifdef COOP
++        coop_hand_over_key();
++#endif
+@@ -4236,0 +4269,3 @@
++#ifdef COOP
++    COOP_ASK_BOTH(FALSE, get_keyanalyzer_flag())
++#endif
+@@ -4989,0 +5025,3 @@
 +#ifdef TARGET_WII
 +    f32 frac = 0.0f; /* is read before it gets a value */
 +#else
-@@ -4990,0 +5016 @@
+@@ -4990,0 +5029 @@
 +#endif
-@@ -5306,0 +5333,3 @@
+@@ -5306,0 +5346,3 @@
 +#ifdef TARGET_WII
 +    f32 frac = 0.0f; /* is read before it gets a value */
 +#else
-@@ -5307,0 +5337 @@
+@@ -5307,0 +5350 @@
 +#endif
-@@ -5852 +5882 @@
+@@ -5852 +5895 @@
 -    microcode_generation_ammo_related(gdl, tconfig, x, y, arg4, arg5, arg6, arg7, 0xff, 0xff, 0xff, 0xff);
 +    return microcode_generation_ammo_related(gdl, tconfig, x, y, arg4, arg5, arg6, arg7, 0xff, 0xff, 0xff, 0xff);
-@@ -6252,0 +6283,6 @@
+@@ -6252,0 +6296,6 @@
 +#ifdef COOP
 +    if (COOP_ON)
 +    {
 +        return coop_civilians();
 +    }
 +#endif
-@@ -6268 +6304 @@
+@@ -6268 +6317 @@
 -    if (getPlayerCount() < 2) { return; }
 +    if (RULES_PLAYER_COUNT() < 2) { return; }
-@@ -6338 +6374 @@
+@@ -6338 +6387 @@
 -    if (getPlayerCount() >= 2)
 +    if (RULES_PLAYER_COUNT() >= 2)
-@@ -6368 +6404 @@
+@@ -6368 +6417 @@
 -    if (getPlayerCount() >= 2) {
 +    if (RULES_PLAYER_COUNT() >= 2) {
 diff --git a/src/game/indy_commands.h b/src/game/indy_commands.h
@@ -1835,7 +1898,7 @@ index 72e3e1b..34cfb7e 100644
 -    set_vtxallocator(&get_ptr_allocated_block_for_vertices);
 +    set_vtxallocator((void *)&get_ptr_allocated_block_for_vertices);
 diff --git a/src/game/lv.c b/src/game/lv.c
-index 48ef126..34ccb64 100644
+index 48ef126..aaf5eb6 100644
 --- a/src/game/lv.c
 +++ b/src/game/lv.c
 @@ -237,0 +238,6 @@
@@ -1868,26 +1931,39 @@ index 48ef126..34ccb64 100644
 @@ -694 +711 @@
 -        pcount = getPlayerCount();
 +        pcount = VIEW_COUNT();
-@@ -727,0 +745,3 @@
+@@ -706,0 +724,8 @@
++#ifdef COOP
++            if (i > 0) // the watch of the other player leaves the depth test off and the alpha test on: see-through walls
++            {
++                gSPDisplayList(DL++, &dlFastPipelineSetup);
++                gSPDisplayList(DL++, &dlZBufferGeometry);
++                gDPSetAlphaCompare(DL++, G_AC_NONE);
++            }
++#endif
+@@ -727,0 +753,3 @@
 +#ifdef COOP
 +            coop_view_begins();
 +#endif
-@@ -830,0 +851,3 @@
+@@ -731,0 +760,3 @@
++#ifdef COOP
++            coop_find_used_object();
++#endif
+@@ -830,0 +862,3 @@
 +#ifdef COOP
 +            coop_view_ends();
 +#endif
-@@ -1004 +1027 @@
+@@ -1004 +1038 @@
 -    if ((getPlayerCount() >= 2) && (g_CurrentStageToLoad != LEVELID_TITLE))
 +    if ((RULES_PLAYER_COUNT() >= 2) && (g_CurrentStageToLoad != LEVELID_TITLE))
-@@ -1479,0 +1503,3 @@
+@@ -1479,0 +1514,3 @@
 +#ifdef COOP
 +    coop_moves_player = TRUE;
 +#endif
-@@ -1524,0 +1551,3 @@
+@@ -1524,0 +1562,3 @@
 +#ifdef COOP
 +    coop_moves_player = FALSE;
 +#endif
-@@ -1577,0 +1607,6 @@
+@@ -1577,0 +1618,6 @@
 +#ifdef COOP
 +    if (COOP_ON && g_CurrentStageToLoad != LEVELID_TITLE)
 +    {
@@ -2105,7 +2181,7 @@ index 8c877b2..b0bb6cb 100644
 -                        if (getPlayerCount() >= 2)
 +                        if (RULES_PLAYER_COUNT() >= 2)
 diff --git a/src/game/propobj.c b/src/game/propobj.c
-index 0ae7a3f..e9c8882 100644
+index 0ae7a3f..85a7e21 100644
 --- a/src/game/propobj.c
 +++ b/src/game/propobj.c
 @@ -1542,0 +1543,6 @@
@@ -2204,7 +2280,11 @@ index 0ae7a3f..e9c8882 100644
 @@ -10523 +10594 @@
 -                if (getPlayerCount() == 1)
 +                if (RULES_PLAYER_COUNT() == 1)
-@@ -14128 +14199 @@
+@@ -11519,0 +11591,3 @@
++#ifdef COOP
++    uVar1 |= coop_mines_left_behind();
++#endif
+@@ -14128 +14202 @@
 -                record_damage_kills(0.125f, 0.0f, 0.0f, -1, 0);
 +                EACH_PLAYER(record_damage_kills(0.125f, 0.0f, 0.0f, -1, 0));
 diff --git a/src/game/radar.c b/src/game/radar.c

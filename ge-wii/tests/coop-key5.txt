@@ -1,0 +1,24 @@
+level 9
+coop 2
+do 200 safe 0 1
+do 200 safe 1 1
+do 280 tag 1 5
+do 282 safe 0 1
+do 300 key 0
+do 305 weapon 0 61
+do 310 weapon 1 46
+do 420 objectives 0
+do 425 objectives 1
+2button 450 6 2000
+do 640 objectives 0
+do 645 objectives 1
+do 650 inventory 0
+do 655 inventory 1
+2button 700 6 2000
+do 850 mines
+do 860 objectives 0
+do 865 objectives 1
+show 20 400
+do 880 inventory 0
+do 885 inventory 1
+stop 900
